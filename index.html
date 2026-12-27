@@ -1,0 +1,156 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Cálculo I (013) · Laboratorios Interactivos · UMG</title>
+  <style>
+    :root {
+      --navy: #0F2C59;
+      --teal: #0B6E8C;
+      --red: #9E1B32;
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #475569;
+      --border: #CBD5E1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+    }
+    header {
+      background: linear-gradient(135deg, var(--navy) 0%, #163F7A 100%);
+      color: #fff;
+      padding: 28px 20px;
+      border-bottom: 4px solid var(--red);
+    }
+    .wrap { max-width: 980px; margin: 0 auto; }
+    .tag {
+      font-size: 0.82rem;
+      font-weight: 700;
+      letter-spacing: 0.06em;
+      color: #9AD7EB;
+      text-transform: uppercase;
+    }
+    h1 { margin: 6px 0 6px; font-size: 1.75rem; }
+    .subtitle { margin: 0; color: #DCEAF7; font-size: 0.98rem; }
+    main { padding: 26px 20px 44px; }
+    .grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fill, minmax(275px, 1fr));
+      gap: 16px;
+      margin-top: 16px;
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 18px;
+      box-shadow: 0 2px 8px rgba(15, 44, 89, 0.06);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+    }
+    .card.active { border-top: 4px solid var(--teal); }
+    .card.soon { opacity: 0.72; border-top: 4px solid #94A3B8; }
+    .badge {
+      display: inline-block;
+      padding: 3px 9px;
+      border-radius: 999px;
+      font-size: 0.75rem;
+      font-weight: 700;
+      margin-bottom: 8px;
+    }
+    .badge.live { background: #E7F3F7; color: var(--teal); }
+    .badge.plan { background: #E2E8F0; color: #475569; }
+    .card h2 { margin: 0 0 6px; font-size: 1.08rem; color: var(--navy); }
+    .card p { margin: 0 0 14px; font-size: 0.9rem; color: var(--muted); line-height: 1.45; }
+    .btn {
+      display: inline-block;
+      text-align: center;
+      text-decoration: none;
+      background: var(--navy);
+      color: #fff;
+      font-weight: 700;
+      padding: 9px 14px;
+      border-radius: 8px;
+      font-size: 0.9rem;
+    }
+    .btn:hover { background: var(--teal); }
+    .btn.disabled { background: #94A3B8; pointer-events: none; }
+    footer {
+      border-top: 1px solid var(--border);
+      padding: 16px 20px;
+      color: var(--muted);
+      font-size: 0.85rem;
+      display: flex;
+      justify-content: space-between;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="wrap">
+      <div class="tag">Universidad Mariano Gálvez · Facultad de Ingeniería en Sistemas</div>
+      <h1>Cálculo I (Código 013) · Laboratorios Interactivos</h1>
+      <p class="subtitle">Simuladores visuales, retos verificables y sandbox de GeoGebra integrados con Instructure Canvas</p>
+    </div>
+  </header>
+  <main class="wrap">
+    <h2 style="color: var(--navy); margin-bottom: 4px;">Unidad 1 · Límites y Fundamentos de la Derivada</h2>
+    <p style="color: var(--muted); margin-top: 0;">Selecciona el laboratorio correspondiente a la semana de clase:</p>
+    <div class="grid">
+      <div class="card active">
+        <div>
+          <span class="badge live">PILOTO ACTIVO · SEMANA 1</span>
+          <h2>Límite Intuitivo y Tabla Viva</h2>
+          <p>Explora agujeros, saltos, tramos y asíntotas con tabla numérica en vivo, 3 retos con verificación inmediata y Sandbox GeoGebra.</p>
+        </div>
+        <a class="btn" href="./lab-semana-01.html">Abrir Laboratorio Semana 1 →</a>
+      </div>
+      <div class="card soon">
+        <div>
+          <span class="badge plan">FASE 2 · SEMANA 2</span>
+          <h2>Teorema de Compresión y Trigonométricos</h2>
+          <p>Zoom progresivo al origen para sen(kx)/x y el emparedado x² sen(1/x).</p>
+        </div>
+        <span class="btn disabled">Próximamente (Fase 2)</span>
+      </div>
+      <div class="card soon">
+        <div>
+          <span class="badge plan">FASE 2 · SEMANA 3</span>
+          <h2>«Repara el Puente» y Doble Asíntota</h2>
+          <p>Continuidad por parámetros (k, a, b) y radicales hacia +∞ y −∞.</p>
+        </div>
+        <span class="btn disabled">Próximamente (Fase 2)</span>
+      </div>
+      <div class="card soon">
+        <div>
+          <span class="badge plan">FASE 2 · SEMANA 4</span>
+          <h2>De la Secante a la Tangente</h2>
+          <p>Deslizador h → 0 en vivo, recta normal y casos de no derivabilidad.</p>
+        </div>
+        <span class="btn disabled">Próximamente (Fase 2)</span>
+      </div>
+      <div class="card soon">
+        <div>
+          <span class="badge plan">FASE 2 · SEMANA 5</span>
+          <h2>Trazador Vivo de Derivadas (sen x → cos x)</h2>
+          <p>Construcción animada de la derivada y ciclo trigonométrico.</p>
+        </div>
+        <span class="btn disabled">Próximamente (Fase 2)</span>
+      </div>
+    </div>
+  </main>
+  <footer class="wrap">
+    <span><strong>Ing. Raúl G. Rendón</strong> · Facultad de Ingeniería en Sistemas — UMG</span>
+    <span>Optimizado para Instructure Canvas y dispositivos móviles</span>
+  </footer>
+</body>
+</html>

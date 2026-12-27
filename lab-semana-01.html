@@ -1,0 +1,847 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Semana 1 · Límites Intuitivos y Tabla Viva · UMG</title>
+  <style>
+    :root {
+      --navy: #0F2C59;
+      --teal: #0B6E8C;
+      --red: #9E1B32;
+      --green: #1E7E34;
+      --amber: #D9822B;
+      --bg: #F4F7FB;
+      --card: #FFFFFF;
+      --text: #1E293B;
+      --muted: #475569;
+      --border: #CBD5E1;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      font-family: "Segoe UI", Calibri, system-ui, -apple-system, sans-serif;
+      background: var(--bg);
+      color: var(--text);
+      line-height: 1.45;
+    }
+    .topbar {
+      background: linear-gradient(135deg, var(--navy) 0%, #163F7A 100%);
+      color: #fff;
+      padding: 14px 18px;
+      border-bottom: 3px solid var(--red);
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      flex-wrap: wrap;
+      gap: 10px;
+    }
+    .topbar-tag { font-size: 0.75rem; color: #9AD7EB; font-weight: 700; letter-spacing: 0.05em; text-transform: uppercase; }
+    .topbar h1 { margin: 2px 0 0; font-size: 1.2rem; }
+    .tabs {
+      display: flex;
+      gap: 8px;
+      padding: 12px 18px 0;
+      background: #E8EFF7;
+      border-bottom: 1px solid var(--border);
+      flex-wrap: wrap;
+    }
+    .tab-btn {
+      border: 1px solid transparent;
+      border-bottom: none;
+      background: transparent;
+      color: var(--muted);
+      font-weight: 700;
+      font-size: 0.92rem;
+      padding: 9px 16px;
+      border-radius: 10px 10px 0 0;
+      cursor: pointer;
+      transition: all 0.15s ease;
+    }
+    .tab-btn:hover { color: var(--navy); background: rgba(255,255,255,0.6); }
+    .tab-btn.active {
+      background: var(--bg);
+      color: var(--navy);
+      border-color: var(--border);
+      position: relative;
+      top: 1px;
+    }
+    .panel { display: none; padding: 16px 18px 24px; max-width: 1080px; margin: 0 auto; }
+    .panel.active { display: block; }
+    .layout-2col {
+      display: grid;
+      grid-template-columns: minmax(0, 1.45fr) minmax(270px, 1fr);
+      gap: 16px;
+      align-items: start;
+    }
+    @media (max-width: 820px) {
+      .layout-2col { grid-template-columns: 1fr; }
+    }
+    .card {
+      background: var(--card);
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 14px;
+      box-shadow: 0 2px 8px rgba(15, 44, 89, 0.05);
+    }
+    .case-pills {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 10px;
+    }
+    .pill {
+      border: 1px solid var(--border);
+      background: #fff;
+      color: var(--text);
+      padding: 6px 11px;
+      border-radius: 999px;
+      font-size: 0.82rem;
+      font-weight: 700;
+      cursor: pointer;
+    }
+    .pill.active { background: var(--navy); color: #fff; border-color: var(--navy); }
+    canvas {
+      width: 100%;
+      height: auto;
+      display: block;
+      background: #FCFDFE;
+      border: 1px solid #DCE5F0;
+      border-radius: 8px;
+    }
+    .controls {
+      margin-top: 12px;
+      background: #F8FAFC;
+      border: 1px solid #E2E8F0;
+      border-radius: 10px;
+      padding: 12px;
+    }
+    .slider-row {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+    input[type="range"] { flex: 1; min-width: 160px; accent-color: var(--teal); cursor: pointer; }
+    .btn-row { display: flex; flex-wrap: wrap; gap: 7px; margin-top: 10px; }
+    .btn {
+      border: none;
+      border-radius: 8px;
+      padding: 7px 12px;
+      font-size: 0.83rem;
+      font-weight: 700;
+      cursor: pointer;
+      color: #fff;
+      background: var(--teal);
+    }
+    .btn:hover { filter: brightness(1.08); }
+    .btn.navy { background: var(--navy); }
+    .btn.amber { background: var(--amber); }
+    .btn.green { background: var(--green); }
+    .btn.outline { background: #fff; color: var(--navy); border: 1px solid var(--border); }
+    .stat-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 8px;
+      margin-bottom: 12px;
+    }
+    .stat {
+      background: #F4F8FC;
+      border: 1px solid #DCE6F2;
+      border-radius: 8px;
+      padding: 8px 10px;
+    }
+    .stat-label { font-size: 0.74rem; color: var(--muted); font-weight: 700; text-transform: uppercase; }
+    .stat-val { font-size: 1.04rem; font-weight: 800; color: var(--navy); margin-top: 2px; }
+    .stat-val.ok { color: var(--green); }
+    .stat-val.bad { color: var(--red); }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      font-size: 0.82rem;
+    }
+    th, td {
+      border: 1px solid #DCE5F0;
+      padding: 5px 6px;
+      text-align: center;
+    }
+    th { background: var(--navy); color: #fff; font-weight: 700; }
+    tr.center-row { background: #FFF5F5; font-weight: 700; color: var(--red); }
+    tr.near-row { background: #E7F3F7; font-weight: 700; }
+    .formula-bar {
+      background: #E7F3F7;
+      border-left: 4px solid var(--teal);
+      padding: 8px 12px;
+      border-radius: 6px;
+      margin-bottom: 10px;
+      font-size: 0.92rem;
+    }
+    /* Retos */
+    .progress-bar-wrap {
+      background: #E2E8F0;
+      border-radius: 999px;
+      height: 12px;
+      overflow: hidden;
+      margin: 6px 0 14px;
+    }
+    .progress-bar-fill {
+      background: linear-gradient(90deg, var(--teal), var(--green));
+      height: 100%;
+      width: 0%;
+      transition: width 0.35s ease;
+    }
+    .challenge-card {
+      background: #fff;
+      border: 1px solid var(--border);
+      border-radius: 12px;
+      padding: 16px;
+      margin-bottom: 16px;
+      border-left: 5px solid var(--navy);
+    }
+    .challenge-card.solved { border-left-color: var(--green); background: #F7FCF8; }
+    .challenge-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 8px;
+      margin-bottom: 8px;
+    }
+    .challenge-badge {
+      font-size: 0.76rem;
+      font-weight: 700;
+      padding: 3px 9px;
+      border-radius: 999px;
+      background: #E7F3F7;
+      color: var(--teal);
+    }
+    .challenge-card.solved .challenge-badge { background: #D4EDDA; color: var(--green); }
+    .feedback {
+      margin-top: 10px;
+      padding: 9px 12px;
+      border-radius: 8px;
+      font-size: 0.87rem;
+      display: none;
+    }
+    .feedback.ok { display: block; background: #EAF7EE; border: 1px solid #8FD19E; color: #155724; }
+    .feedback.err { display: block; background: #FFF5F5; border: 1px solid #F5C2C7; color: #842029; }
+    .input-inline {
+      padding: 6px 10px;
+      border: 1px solid var(--border);
+      border-radius: 7px;
+      font-size: 0.9rem;
+      width: 110px;
+      font-weight: 700;
+    }
+    select.input-inline { width: auto; }
+    #ggb-container {
+      width: 100%;
+      min-height: 450px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #fff;
+      overflow: hidden;
+    }
+    .footer-note {
+      text-align: center;
+      font-size: 0.78rem;
+      color: var(--muted);
+      padding: 10px 18px 18px;
+    }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="topbar-tag">UMG · Ingeniería en Sistemas · Cálculo I (013) · Unidad 1 · Semana 1</div>
+      <h1>Laboratorio Interactivo: Límite Intuitivo y Tabla Viva</h1>
+    </div>
+    <div style="font-size: 0.82rem; color: #DCEAF7;">Ing. Raúl G. Rendón</div>
+  </div>
+
+  <div class="tabs" role="tablist">
+    <button class="tab-btn active" data-tab="explora">1. Explora (Gráfica + Tabla Viva)</button>
+    <button class="tab-btn" data-tab="retos">2. Retos Interactivos (<span id="scoreBadge">0/3</span>)</button>
+    <button class="tab-btn" data-tab="geogebra">3. Sandbox GeoGebra</button>
+  </div>
+
+  <!-- ═══════════════ PESTAÑA 1: EXPLORA ═══════════════ -->
+  <section id="tab-explora" class="panel active">
+    <div class="case-pills" id="casePills">
+      <button class="pill active" data-case="hole">Caso A: Agujero (x²−9)/(x−3)</button>
+      <button class="pill" data-case="jump">Caso B: Salto |x−2|/(x−2)</button>
+      <button class="pill" data-case="piecewise">Caso C: Tramos (Ej. 6)</button>
+      <button class="pill" data-case="asymp">Caso D: Asíntota (x+2)/(x−3)</button>
+    </div>
+
+    <div class="formula-bar" id="formulaBar"></div>
+
+    <div class="layout-2col">
+      <div class="card">
+        <canvas id="exploreCanvas" width="640" height="390"></canvas>
+        <div class="controls">
+          <div class="slider-row">
+            <label for="xSlider" style="font-weight:700; color:var(--navy);">Valor de x:</label>
+            <input type="range" id="xSlider" min="0.5" max="5.5" step="0.001" value="1.8" />
+            <span id="xReadout" style="font-weight:800; color:var(--teal); min-width:130px; text-align:right;">x = 1.800</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn navy" id="btnLeftAnim">▶ Acercar por izquierda (x → c⁻)</button>
+            <button class="btn" id="btnRightAnim">▶ Acercar por derecha (x → c⁺)</button>
+            <button class="btn amber" id="btnZoom10">🔍 Acercar ×10 hacia c</button>
+            <button class="btn outline" id="btnReset">↺ Reiniciar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat">
+            <div class="stat-label">Límite Izq. (x → c⁻)</div>
+            <div class="stat-val" id="stLeft">6</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Límite Der. (x → c⁺)</div>
+            <div class="stat-val" id="stRight">6</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Límite Bilateral</div>
+            <div class="stat-val ok" id="stLim">Existe = 6</div>
+          </div>
+          <div class="stat">
+            <div class="stat-label">Valor puntual f(c)</div>
+            <div class="stat-val" id="stFc">2 (aislado)</div>
+          </div>
+        </div>
+
+        <div style="font-weight:700; color:var(--navy); font-size:0.88rem; margin-bottom:6px;">Tabla Numérica de Aproximación hacia c:</div>
+        <table id="liveTable">
+          <thead>
+            <tr><th>Lado</th><th>x</th><th>f(x)</th></tr>
+          </thead>
+          <tbody></tbody>
+        </table>
+        <p id="caseNote" style="font-size:0.82rem; color:var(--muted); margin:10px 0 0;"></p>
+      </div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ PESTAÑA 2: RETOS INTERACTIVOS ═══════════════ -->
+  <section id="tab-retos" class="panel">
+    <div class="card" style="margin-bottom:16px;">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:8px;">
+        <strong style="color:var(--navy);">Progreso de Retos Interactivos — Semana 1</strong>
+        <span id="progressText" style="font-weight:700; color:var(--teal);">0 de 3 completados</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div id="allDoneBanner" style="display:none; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; padding:10px 12px; border-radius:8px; font-weight:700;">
+        🎉 ¡Excelente trabajo! Completaste los 3 retos de la Semana 1. Ya estás listo para presentar la Tarea 1 en Instructure Canvas.
+      </div>
+    </div>
+
+    <!-- Reto 1 -->
+    <div class="challenge-card" id="ch1">
+      <div class="challenge-header">
+        <strong style="color:var(--navy);">Reto 1 · Límite con agujero (aproximación numérica)</strong>
+        <span class="challenge-badge" id="ch1Badge">Pendiente</span>
+      </div>
+      <p style="margin:0 0 8px;">Considera la función <strong>f(x) = (x² − 4) / (x − 2)</strong>, que no está definida en x = 2. Mueve el deslizador para acercarte a <strong>x = 2</strong> por ambos lados y determina el límite:</p>
+      <div class="slider-row" style="margin-bottom:10px; background:#F8FAFC; padding:8px 10px; border-radius:8px;">
+        <label for="ch1Slider" style="font-weight:700;">Probar x:</label>
+        <input type="range" id="ch1Slider" min="1.5" max="2.5" step="0.001" value="1.7" />
+        <span id="ch1Read" style="font-weight:700; color:var(--teal); min-width:210px;">x = 1.700 → f(x) = 3.700</span>
+      </div>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label for="ch1Ans"><strong>lím<sub>x→2</sub> f(x) =</strong></label>
+        <input type="number" step="0.1" id="ch1Ans" class="input-inline" placeholder="Tu valor" />
+        <button class="btn navy" id="ch1Check">Comprobar Reto 1</button>
+      </div>
+      <div class="feedback" id="ch1Fb"></div>
+    </div>
+
+    <!-- Reto 2 -->
+    <div class="challenge-card" id="ch2">
+      <div class="challenge-header">
+        <strong style="color:var(--navy);">Reto 2 · Empata las dos ramas (parámetro k)</strong>
+        <span class="challenge-badge" id="ch2Badge">Pendiente</span>
+      </div>
+      <p style="margin:0 0 8px;">Mueve el deslizador de <strong>k</strong> en la función por tramos <strong>f(x) = kx − 1</strong> (para x &lt; 2) y <strong>f(x) = x² + 3</strong> (para x ≥ 2) hasta que ambos límites laterales coincidan en <strong>x = 2</strong> y exista el límite bilateral:</p>
+      <div class="layout-2col" style="grid-template-columns: minmax(0, 1.3fr) minmax(220px, 1fr);">
+        <canvas id="ch2Canvas" width="520" height="250"></canvas>
+        <div class="controls" style="margin-top:0;">
+          <div style="font-weight:700; color:var(--navy); margin-bottom:6px;">Ajusta el parámetro k:</div>
+          <input type="range" id="ch2Slider" min="0" max="7" step="0.5" value="1.5" style="width:100%;" />
+          <div id="ch2Info" style="margin:10px 0; font-size:0.88rem;"></div>
+          <button class="btn navy" id="ch2Check" style="width:100%;">Comprobar Reto 2</button>
+        </div>
+      </div>
+      <div class="feedback" id="ch2Fb"></div>
+    </div>
+
+    <!-- Reto 3 -->
+    <div class="challenge-card" id="ch3">
+      <div class="challenge-header">
+        <strong style="color:var(--navy);">Reto 3 · Diagnóstico visual de un salto</strong>
+        <span class="challenge-badge" id="ch3Badge">Pendiente</span>
+      </div>
+      <p style="margin:0 0 8px;">Observa la gráfica de <strong>h(x)</strong> cerca de <strong>x = 1</strong> y responde las tres lecturas:</p>
+      <div class="layout-2col" style="grid-template-columns: minmax(0, 1.2fr) minmax(240px, 1fr);">
+        <canvas id="ch3Canvas" width="480" height="230"></canvas>
+        <div class="controls" style="margin-top:0; display:flex; flex-direction:column; gap:8px;">
+          <div>
+            <label style="font-weight:700; font-size:0.85rem;">lím<sub>x→1⁻</sub> h(x) = </label>
+            <select id="ch3L" class="input-inline">
+              <option value="">Elegir...</option>
+              <option value="-1">−1</option>
+              <option value="1">1</option>
+              <option value="3">3</option>
+              <option value="ne">No existe</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-weight:700; font-size:0.85rem;">lím<sub>x→1⁺</sub> h(x) = </label>
+            <select id="ch3R" class="input-inline">
+              <option value="">Elegir...</option>
+              <option value="-1">−1</option>
+              <option value="1">1</option>
+              <option value="3">3</option>
+              <option value="ne">No existe</option>
+            </select>
+          </div>
+          <div>
+            <label style="font-weight:700; font-size:0.85rem;">lím<sub>x→1</sub> h(x) = </label>
+            <select id="ch3B" class="input-inline">
+              <option value="">Elegir...</option>
+              <option value="3">Existe y vale 3</option>
+              <option value="-1">Existe y vale −1</option>
+              <option value="1">Existe y vale 1</option>
+              <option value="ne">No existe (salto)</option>
+            </select>
+          </div>
+          <button class="btn navy" id="ch3Check">Comprobar Reto 3</button>
+        </div>
+      </div>
+      <div class="feedback" id="ch3Fb"></div>
+    </div>
+  </section>
+
+  <!-- ═══════════════ PESTAÑA 3: SANDBOX GEOGEBRA ═══════════════ -->
+  <section id="tab-geogebra" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div>
+          <strong style="color:var(--navy);">Sandbox Oficial de GeoGebra Graphing Calculator</strong>
+          <div style="font-size:0.84rem; color:var(--muted);">Carga cualquiera de las funciones de la Semana 1 o escribe una nueva función en la barra algebraica de GeoGebra.</div>
+        </div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn navy" onclick="loadGgbPreset('(x^2 - 9)/(x - 3)', 3, 6)">Cargar (x²−9)/(x−3)</button>
+          <button class="btn" onclick="loadGgbPreset('abs(x - 2)/(x - 2)', 2, 0)">Cargar |x−2|/(x−2)</button>
+          <button class="btn amber" onclick="loadGgbPreset('(x + 2)/(x - 3)', 3, 0)">Cargar (x+2)/(x−3)</button>
+        </div>
+      </div>
+      <div id="ggb-container">
+        <div id="ggb-status" style="padding:36px; text-align:center; color:var(--muted);">
+          Haz clic en esta pestaña con conexión a internet para inicializar GeoGebra interactivo...
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <div class="footer-note">
+    <strong>Ing. Raúl G. Rendón</strong> · Universidad Mariano Gálvez · Facultad de Ingeniería en Sistemas · Cálculo I (013)
+  </div>
+
+  <script>
+    // ── TABS ──────────────────────────────────────────────────────────────
+    let ggbLoaded = false;
+    let ggbApi = null;
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active");
+        const id = btn.dataset.tab;
+        document.getElementById("tab-" + id).classList.add("active");
+        if (id === "retos") { drawCh2(); drawCh3(); }
+        if (id === "geogebra" && !ggbLoaded) initGeoGebra();
+      });
+    });
+
+    // ── EXPLORA DATA & PLOTTER ────────────────────────────────────────────
+    const CASES = {
+      hole: {
+        c: 3, xmin: 0, xmax: 6, ymin: 0, ymax: 9, initX: 1.8,
+        formula: "<strong>Caso A (Agujero):</strong> f(x) = (x² − 9)/(x − 3) para x ≠ 3, con punto aislado f(3) = 2.",
+        fn: x => Math.abs(x - 3) < 1e-9 ? NaN : (x * x - 9) / (x - 3),
+        leftLim: "6", rightLim: "6", bilat: "Existe = 6", bilatOk: true, fc: "2 (aislado)",
+        note: "Aunque f(3) está desplazado a 2, al acercar x → 3 por izquierda y derecha las alturas se pegan a 6.",
+        holes: [[3, 6]], dots: [[3, 2]], asymp: null
+      },
+      jump: {
+        c: 2, xmin: -0.5, xmax: 4.5, ymin: -2.2, ymax: 2.2, initX: 0.9,
+        formula: "<strong>Caso B (Salto):</strong> g(x) = |x − 2| / (x − 2) en c = 2.",
+        fn: x => Math.abs(x - 2) < 1e-9 ? NaN : Math.abs(x - 2) / (x - 2),
+        leftLim: "−1", rightLim: "+1", bilat: "NO existe", bilatOk: false, fc: "Indefinida",
+        note: "Por la izquierda vale siempre −1 y por la derecha vale siempre +1. Al no coincidir, el límite bilateral no existe.",
+        holes: [[2, -1], [2, 1]], dots: [], asymp: null
+      },
+      piecewise: {
+        c: 2, xmin: -0.5, xmax: 4.5, ymin: -4, ymax: 11, initX: 1.1,
+        formula: "<strong>Caso C (Tramos — Ej. 6):</strong> g(x) = 3x − 5 (x &lt; 2); g(2) = 10; g(x) = x² − 3 (x &gt; 2).",
+        fn: x => Math.abs(x - 2) < 1e-9 ? 10 : (x < 2 ? 3 * x - 5 : x * x - 3),
+        leftLim: "1", rightLim: "1", bilat: "Existe = 1", bilatOk: true, fc: "10",
+        note: "Ambas ramas se acercan exactamente a altura 1 cuando x → 2; el valor puntual g(2) = 10 no altera el límite.",
+        holes: [[2, 1]], dots: [[2, 10]], asymp: null
+      },
+      asymp: {
+        c: 3, xmin: 0, xmax: 6, ymin: -12, ymax: 14, initX: 2.2,
+        formula: "<strong>Caso D (Asíntota Vertical):</strong> h(x) = (x + 2) / (x − 3) en c = 3.",
+        fn: x => Math.abs(x - 3) < 1e-9 ? NaN : (x + 2) / (x - 3),
+        leftLim: "−∞", rightLim: "+∞", bilat: "NO existe", bilatOk: false, fc: "Indefinida",
+        note: "Al acercarse a x = 3, el numerador tiende a 5 y el denominador a 0, haciendo que |h(x)| crezca sin límite.",
+        holes: [], dots: [], asymp: 3
+      }
+    };
+
+    let currentKey = "hole";
+    let animTimer = null;
+    const expCanvas = document.getElementById("exploreCanvas");
+    const expCtx = expCanvas.getContext("2d");
+    const xSlider = document.getElementById("xSlider");
+
+    function mapCoords(x, y, cfg, W, H, pad) {
+      const px = pad + ((x - cfg.xmin) / (cfg.xmax - cfg.xmin)) * (W - 2 * pad);
+      const py = H - pad - ((y - cfg.ymin) / (cfg.ymax - cfg.ymin)) * (H - 2 * pad);
+      return [px, py];
+    }
+
+    function drawAxes(ctx, cfg, W, H, pad) {
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "#E2E8F0";
+      ctx.lineWidth = 1;
+      const xStep = (cfg.xmax - cfg.xmin) <= 6 ? 1 : 2;
+      const yStep = (cfg.ymax - cfg.ymin) <= 6 ? 1 : ((cfg.ymax - cfg.ymin) <= 16 ? 2 : 5);
+      for (let gx = Math.ceil(cfg.xmin); gx <= cfg.xmax; gx += xStep) {
+        const [px] = mapCoords(gx, 0, cfg, W, H, pad);
+        ctx.beginPath(); ctx.moveTo(px, pad); ctx.lineTo(px, H - pad); ctx.stroke();
+        ctx.fillStyle = "#64748B"; ctx.font = "11px Segoe UI"; ctx.textAlign = "center";
+        ctx.fillText(gx, px, H - pad + 15);
+      }
+      for (let gy = Math.ceil(cfg.ymin); gy <= cfg.ymax; gy += yStep) {
+        const [, py] = mapCoords(0, gy, cfg, W, H, pad);
+        ctx.beginPath(); ctx.moveTo(pad, py); ctx.lineTo(W - pad, py); ctx.stroke();
+        ctx.fillStyle = "#64748B"; ctx.font = "11px Segoe UI"; ctx.textAlign = "right";
+        ctx.fillText(gy, pad - 7, py + 4);
+      }
+      // Main axes
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.4;
+      if (cfg.ymin <= 0 && cfg.ymax >= 0) {
+        const [, y0] = mapCoords(0, 0, cfg, W, H, pad);
+        ctx.beginPath(); ctx.moveTo(pad, y0); ctx.lineTo(W - pad, y0); ctx.stroke();
+      }
+      if (cfg.xmin <= 0 && cfg.xmax >= 0) {
+        const [x0] = mapCoords(0, 0, cfg, W, H, pad);
+        ctx.beginPath(); ctx.moveTo(x0, pad); ctx.lineTo(x0, H - pad); ctx.stroke();
+      }
+    }
+
+    function drawExplore() {
+      const cfg = CASES[currentKey];
+      const W = expCanvas.width, H = expCanvas.height, pad = 38;
+      drawAxes(expCtx, cfg, W, H, pad);
+
+      // Vertical reference line at c
+      const [cx] = mapCoords(cfg.c, 0, cfg, W, H, pad);
+      expCtx.save();
+      expCtx.setLineDash([6, 4]);
+      expCtx.strokeStyle = cfg.asymp !== null ? "#9E1B32" : "#94A3B8";
+      expCtx.lineWidth = cfg.asymp !== null ? 2 : 1.3;
+      expCtx.beginPath(); expCtx.moveTo(cx, pad); expCtx.lineTo(cx, H - pad); expCtx.stroke();
+      expCtx.restore();
+
+      // Plot function in two segments around c
+      expCtx.strokeStyle = "#0F2C59"; expCtx.lineWidth = 2.6;
+      const drawSeg = (a, b) => {
+        expCtx.beginPath();
+        let started = false;
+        const N = 220;
+        for (let i = 0; i <= N; i++) {
+          const x = a + (b - a) * (i / N);
+          const y = cfg.fn(x);
+          if (!Number.isFinite(y) || y < cfg.ymin - 2 || y > cfg.ymax + 2) { started = false; continue; }
+          const [px, py] = mapCoords(x, y, cfg, W, H, pad);
+          if (!started) { expCtx.moveTo(px, py); started = true; } else { expCtx.lineTo(px, py); }
+        }
+        expCtx.stroke();
+      };
+      drawSeg(cfg.xmin, cfg.c - 0.015);
+      drawSeg(cfg.c + 0.015, cfg.xmax);
+
+      // Holes & isolated dots
+      cfg.holes.forEach(([hx, hy]) => {
+        const [px, py] = mapCoords(hx, hy, cfg, W, H, pad);
+        expCtx.fillStyle = "#fff"; expCtx.strokeStyle = "#0F2C59"; expCtx.lineWidth = 2.4;
+        expCtx.beginPath(); expCtx.arc(px, py, 6, 0, Math.PI * 2); expCtx.fill(); expCtx.stroke();
+      });
+      cfg.dots.forEach(([dx, dy]) => {
+        const [px, py] = mapCoords(dx, dy, cfg, W, H, pad);
+        expCtx.fillStyle = "#9E1B32";
+        expCtx.beginPath(); expCtx.arc(px, py, 5.5, 0, Math.PI * 2); expCtx.fill();
+      });
+
+      // Moving point
+      const xv = parseFloat(xSlider.value);
+      const yv = cfg.fn(xv);
+      document.getElementById("xReadout").textContent =
+        `x = ${xv.toFixed(3)} · f(x) = ${Number.isFinite(yv) ? yv.toFixed(3) : "Indef."}`;
+      if (Number.isFinite(yv) && yv >= cfg.ymin && yv <= cfg.ymax) {
+        const [px, py] = mapCoords(xv, yv, cfg, W, H, pad);
+        expCtx.save();
+        expCtx.setLineDash([3, 3]);
+        expCtx.strokeStyle = "#0B6E8C"; expCtx.lineWidth = 1.2;
+        expCtx.beginPath(); expCtx.moveTo(px, H - pad); expCtx.lineTo(px, py); expCtx.lineTo(pad, py); expCtx.stroke();
+        expCtx.restore();
+        expCtx.fillStyle = "#0B6E8C";
+        expCtx.beginPath(); expCtx.arc(px, py, 6.5, 0, Math.PI * 2); expCtx.fill();
+        expCtx.strokeStyle = "#fff"; expCtx.lineWidth = 2; expCtx.stroke();
+      }
+      updateLiveTable(cfg, xv);
+    }
+
+    function updateLiveTable(cfg, xv) {
+      const tbody = document.querySelector("#liveTable tbody");
+      const deltas = [-0.1, -0.01, -0.001, 0, 0.001, 0.01, 0.1];
+      tbody.innerHTML = deltas.map(d => {
+        const x = cfg.c + d;
+        const side = d < 0 ? "Izq. (−)" : (d > 0 ? "Der. (+)" : "Centro c");
+        const y = d === 0 ? cfg.fc : (Number.isFinite(cfg.fn(x)) ? cfg.fn(x).toFixed(4) : "Indef.");
+        const isNear = d !== 0 && Math.abs(xv - x) < 0.03;
+        const cls = d === 0 ? "center-row" : (isNear ? "near-row" : "");
+        return `<tr class="${cls}"><td>${side}</td><td>${x.toFixed(3)}</td><td>${y}</td></tr>`;
+      }).join("");
+    }
+
+    function setCase(key) {
+      if (animTimer) { clearInterval(animTimer); animTimer = null; }
+      currentKey = key;
+      const cfg = CASES[key];
+      document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.case === key));
+      document.getElementById("formulaBar").innerHTML = cfg.formula;
+      document.getElementById("stLeft").textContent = cfg.leftLim;
+      document.getElementById("stRight").textContent = cfg.rightLim;
+      const stLim = document.getElementById("stLim");
+      stLim.textContent = cfg.bilat;
+      stLim.className = "stat-val " + (cfg.bilatOk ? "ok" : "bad");
+      document.getElementById("stFc").textContent = cfg.fc;
+      document.getElementById("caseNote").textContent = cfg.note;
+      xSlider.min = (cfg.xmin + 0.2).toFixed(2);
+      xSlider.max = (cfg.xmax - 0.2).toFixed(2);
+      xSlider.value = cfg.initX;
+      drawExplore();
+    }
+
+    document.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => setCase(p.dataset.case)));
+    xSlider.addEventListener("input", () => { if (animTimer) clearInterval(animTimer); drawExplore(); });
+
+    function animateTowards(side) {
+      if (animTimer) clearInterval(animTimer);
+      const cfg = CASES[currentKey];
+      let dist = 1.2;
+      animTimer = setInterval(() => {
+        dist *= 0.86;
+        if (dist < 0.002) { dist = 0.001; clearInterval(animTimer); animTimer = null; }
+        xSlider.value = (cfg.c + side * dist).toFixed(3);
+        drawExplore();
+      }, 45);
+    }
+    document.getElementById("btnLeftAnim").addEventListener("click", () => animateTowards(-1));
+    document.getElementById("btnRightAnim").addEventListener("click", () => animateTowards(1));
+    document.getElementById("btnZoom10").addEventListener("click", () => {
+      const cfg = CASES[currentKey];
+      const cur = parseFloat(xSlider.value);
+      const diff = cur - cfg.c;
+      const next = cfg.c + (Math.abs(diff) < 0.002 ? (diff >= 0 ? 0.001 : -0.001) : diff * 0.25);
+      xSlider.value = next.toFixed(3);
+      drawExplore();
+    });
+    document.getElementById("btnReset").addEventListener("click", () => setCase(currentKey));
+
+    // ── RETOS INTERACTIVOS ────────────────────────────────────────────────
+    const solved = { 1: false, 2: false, 3: false };
+    function updateProgress() {
+      const n = Object.values(solved).filter(Boolean).length;
+      document.getElementById("scoreBadge").textContent = `${n}/3`;
+      document.getElementById("progressText").textContent = `${n} de 3 completados`;
+      document.getElementById("progressFill").style.width = `${(n / 3) * 100}%`;
+      document.getElementById("allDoneBanner").style.display = n === 3 ? "block" : "none";
+    }
+
+    // Reto 1
+    const ch1Slider = document.getElementById("ch1Slider");
+    ch1Slider.addEventListener("input", () => {
+      const v = parseFloat(ch1Slider.value);
+      const y = Math.abs(v - 2) < 1e-6 ? "Indefinida (0/0)" : ((v * v - 4) / (v - 2)).toFixed(3);
+      document.getElementById("ch1Read").textContent = `x = ${v.toFixed(3)} → f(x) = ${y}`;
+    });
+    document.getElementById("ch1Check").addEventListener("click", () => {
+      const val = parseFloat(document.getElementById("ch1Ans").value);
+      const fb = document.getElementById("ch1Fb");
+      if (Math.abs(val - 4) < 0.01) {
+        solved[1] = true;
+        document.getElementById("ch1").classList.add("solved");
+        document.getElementById("ch1Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok";
+        fb.innerHTML = "<strong>¡Correcto!</strong> Al factorizar (x−2)(x+2)/(x−2) = x + 2, cuando x → 2 el límite es exactamente <strong>4</strong>.";
+      } else {
+        fb.className = "feedback err";
+        fb.innerHTML = "<strong>Revisa tu aproximación:</strong> acerca el deslizador a x = 1.999 y x = 2.001 (o factoriza x² − 4). ¿A qué número entero se acercan los resultados?";
+      }
+      updateProgress();
+    });
+
+    // Reto 2 (Parametro k)
+    const ch2Slider = document.getElementById("ch2Slider");
+    function drawCh2() {
+      const c2 = document.getElementById("ch2Canvas");
+      const ctx = c2.getContext("2d");
+      const W = c2.width, H = c2.height, pad = 32;
+      const cfg = { xmin: -0.5, xmax: 4, ymin: -2, ymax: 14 };
+      drawAxes(ctx, cfg, W, H, pad);
+      const k = parseFloat(ch2Slider.value);
+      const leftVal = 2 * k - 1;
+      const rightVal = 7;
+
+      // Left branch kx - 1 for x < 2
+      ctx.strokeStyle = "#0B6E8C"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      const [x1, y1] = mapCoords(-0.5, -0.5 * k - 1, cfg, W, H, pad);
+      const [x2, y2] = mapCoords(2, leftVal, cfg, W, H, pad);
+      ctx.moveTo(x1, y1); ctx.lineTo(x2, y2); ctx.stroke();
+
+      // Right branch x^2 + 3 for x >= 2
+      ctx.strokeStyle = "#0F2C59"; ctx.lineWidth = 2.6;
+      ctx.beginPath();
+      for (let i = 0; i <= 80; i++) {
+        const x = 2 + 1.5 * (i / 80);
+        const y = x * x + 3;
+        const [px, py] = mapCoords(x, y, cfg, W, H, pad);
+        if (i === 0) ctx.moveTo(px, py); else ctx.lineTo(px, py);
+      }
+      ctx.stroke();
+
+      const [rx, ry] = mapCoords(2, rightVal, cfg, W, H, pad);
+      ctx.fillStyle = Math.abs(leftVal - rightVal) < 0.01 ? "#1E7E34" : "#0F2C59";
+      ctx.beginPath(); ctx.arc(rx, ry, 6, 0, Math.PI * 2); ctx.fill();
+      if (Math.abs(leftVal - rightVal) >= 0.01) {
+        ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0B6E8C"; ctx.lineWidth = 2.2;
+        ctx.beginPath(); ctx.arc(x2, y2, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+      }
+      document.getElementById("ch2Info").innerHTML =
+        `<strong>k = ${k.toFixed(1)}</strong><br/>lím<sub>x→2⁻</sub> = 2(${k.toFixed(1)}) − 1 = <strong>${leftVal.toFixed(1)}</strong><br/>lím<sub>x→2⁺</sub> = 2² + 3 = <strong>7.0</strong>`;
+    }
+    ch2Slider.addEventListener("input", drawCh2);
+    document.getElementById("ch2Check").addEventListener("click", () => {
+      const k = parseFloat(ch2Slider.value);
+      const fb = document.getElementById("ch2Fb");
+      if (Math.abs(k - 4) < 0.01) {
+        solved[2] = true;
+        document.getElementById("ch2").classList.add("solved");
+        document.getElementById("ch2Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok";
+        fb.innerHTML = "<strong>¡Puente conectado!</strong> Con <strong>k = 4</strong>, ambos laterales igualan 7 (2k − 1 = 7 → k = 4) y el límite existe.";
+      } else {
+        fb.className = "feedback err";
+        fb.innerHTML = `<strong>Aún hay un salto:</strong> con k = ${k.toFixed(1)} el lateral izquierdo es ${(2*k-1).toFixed(1)} y debe igualar a 7. Ajusta k hasta unir el círculo abierto con el punto sólido.`;
+      }
+      updateProgress();
+    });
+
+    // Reto 3 (Salto en x=1)
+    function drawCh3() {
+      const c3 = document.getElementById("ch3Canvas");
+      const ctx = c3.getContext("2d");
+      const W = c3.width, H = c3.height, pad = 32;
+      const cfg = { xmin: -2, xmax: 4, ymin: -3, ymax: 5 };
+      drawAxes(ctx, cfg, W, H, pad);
+
+      // Left: y = x + 2 for x <= 1 -> ends at (1, 3) solid
+      ctx.strokeStyle = "#0F2C59"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const [a1, b1] = mapCoords(-2, 0, cfg, W, H, pad);
+      const [a2, b2] = mapCoords(1, 3, cfg, W, H, pad);
+      ctx.moveTo(a1, b1); ctx.lineTo(a2, b2); ctx.stroke();
+      ctx.fillStyle = "#0F2C59"; ctx.beginPath(); ctx.arc(a2, b2, 5.5, 0, Math.PI * 2); ctx.fill();
+
+      // Right: y = -1 for x > 1 -> starts at (1, -1) open
+      ctx.strokeStyle = "#0B6E8C"; ctx.lineWidth = 2.5;
+      ctx.beginPath();
+      const [c1, d1] = mapCoords(1, -1, cfg, W, H, pad);
+      const [c2, d2] = mapCoords(4, -1, cfg, W, H, pad);
+      ctx.moveTo(c1, d1); ctx.lineTo(c2, d2); ctx.stroke();
+      ctx.fillStyle = "#fff"; ctx.strokeStyle = "#0B6E8C"; ctx.lineWidth = 2.3;
+      ctx.beginPath(); ctx.arc(c1, d1, 5.5, 0, Math.PI * 2); ctx.fill(); ctx.stroke();
+    }
+    document.getElementById("ch3Check").addEventListener("click", () => {
+      const l = document.getElementById("ch3L").value;
+      const r = document.getElementById("ch3R").value;
+      const b = document.getElementById("ch3B").value;
+      const fb = document.getElementById("ch3Fb");
+      if (l === "3" && r === "-1" && b === "ne") {
+        solved[3] = true;
+        document.getElementById("ch3").classList.add("solved");
+        document.getElementById("ch3Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok";
+        fb.innerHTML = "<strong>¡Diagnóstico perfecto!</strong> Por izquierda tiende a 3 y por derecha tiende a −1; al ser distintos, el límite bilateral no existe.";
+      } else {
+        fb.className = "feedback err";
+        fb.innerHTML = "<strong>Revisa la lectura de la gráfica en x = 1:</strong> observa a qué altura llega la recta azul oscuro desde la izquierda y a qué altura parte la recta turquesa hacia la derecha.";
+      }
+      updateProgress();
+    });
+
+    // ── SANDBOX GEOGEBRA (LAZY LOAD) ──────────────────────────────────────
+    function initGeoGebra() {
+      ggbLoaded = true;
+      const status = document.getElementById("ggb-status");
+      status.textContent = "Cargando motor oficial de GeoGebra Graphing Calculator...";
+      const s = document.createElement("script");
+      s.src = "https://www.geogebra.org/apps/deployggb.js";
+      s.onload = () => {
+        status.remove();
+        const params = {
+          appName: "graphing",
+          width: document.getElementById("ggb-container").clientWidth || 860,
+          height: 460,
+          showToolBar: false,
+          showAlgebraInput: true,
+          showMenuBar: false,
+          language: "es",
+          appletOnLoad: api => {
+            ggbApi = api;
+            loadGgbPreset("(x^2 - 9)/(x - 3)", 3, 6);
+          }
+        };
+        const applet = new GGBApplet(params, true);
+        applet.inject("ggb-container");
+      };
+      s.onerror = () => {
+        status.innerHTML = "No se pudo cargar GeoGebra en línea (sin conexión). Las pestañas <strong>Explora</strong> y <strong>Retos Interactivos</strong> siguen funcionando 100% sin internet.";
+      };
+      document.head.appendChild(s);
+    }
+
+    function loadGgbPreset(expr, cx, cy) {
+      if (!ggbApi) return;
+      ggbApi.reset();
+      ggbApi.evalCommand(`f(x) = ${expr}`);
+      ggbApi.evalCommand(`c = ${cx}`);
+      ggbApi.evalCommand(`x_0 = Slider(${cx - 2}, ${cx + 2}, 0.01)`);
+      ggbApi.evalCommand(`SetValue(x_0, ${cx - 0.5})`);
+      ggbApi.evalCommand(`P = (x_0, f(x_0))`);
+      ggbApi.setCoordSystem(cx - 4, cx + 4, cy - 5, cy + 5);
+    }
+
+    // Init
+    setCase("hole");
+  </script>
+</body>
+</html>
