@@ -1,0 +1,359 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Semana 11 · Razones de Cambio Relacionadas y Optimización · UMG</title>
+  <style>
+    :root { --navy:#0F2C59; --teal:#0B6E8C; --red:#9E1B32; --green:#1E7E34; --amber:#D9822B; --bg:#F4F7FB; --card:#fff; --text:#1E293B; --muted:#475569; --border:#CBD5E1; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Calibri,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .topbar { background:linear-gradient(135deg,var(--navy) 0%,#163F7A 100%); color:#fff; padding:14px 18px; border-bottom:3px solid var(--red); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .topbar-tag { font-size:0.75rem; color:#9AD7EB; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; }
+    .topbar h1 { margin:2px 0 0; font-size:1.16rem; }
+    .tabs { display:flex; gap:8px; padding:12px 18px 0; background:#E8EFF7; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .tab-btn { border:1px solid transparent; border-bottom:none; background:transparent; color:var(--muted); font-weight:700; font-size:0.9rem; padding:9px 15px; border-radius:10px 10px 0 0; cursor:pointer; }
+    .tab-btn.active { background:var(--bg); color:var(--navy); border-color:var(--border); position:relative; top:1px; }
+    .panel { display:none; padding:16px 18px 24px; max-width:1080px; margin:0 auto; }
+    .panel.active { display:block; }
+    .layout-2col { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr); gap:16px; align-items:start; }
+    @media (max-width:820px){ .layout-2col { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; box-shadow:0 2px 8px rgba(15,44,89,0.05); }
+    .case-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .pill { border:1px solid var(--border); background:#fff; color:var(--text); padding:6px 11px; border-radius:999px; font-size:0.82rem; font-weight:700; cursor:pointer; }
+    .pill.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    canvas { width:100%; height:auto; display:block; background:#FCFDFE; border:1px solid #DCE5F0; border-radius:8px; }
+    .controls { margin-top:12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; }
+    .slider-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+    input[type="range"] { flex:1; min-width:140px; accent-color:var(--teal); cursor:pointer; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+    .btn { border:none; border-radius:8px; padding:7px 12px; font-size:0.83rem; font-weight:700; cursor:pointer; color:#fff; background:var(--teal); }
+    .btn.navy { background:var(--navy); } .btn.amber { background:var(--amber); } .btn.outline { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .stat { background:#F4F8FC; border:1px solid #DCE6F2; border-radius:8px; padding:8px 10px; }
+    .stat-label { font-size:0.73rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .stat-val { font-size:1.0rem; font-weight:800; color:var(--navy); margin-top:2px; }
+    .formula-bar { background:#E7F3F7; border-left:4px solid var(--teal); padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:0.9rem; }
+    .progress-bar-wrap { background:#E2E8F0; border-radius:999px; height:12px; overflow:hidden; margin:6px 0 12px; }
+    .progress-bar-fill { background:linear-gradient(90deg,var(--teal),var(--green)); height:100%; width:0%; transition:width 0.35s ease; }
+    .challenge-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:15px; margin-bottom:14px; border-left:5px solid var(--navy); }
+    .challenge-card.solved { border-left-color:var(--green); background:#F7FCF8; }
+    .challenge-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .challenge-badge { font-size:0.76rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#E7F3F7; color:var(--teal); }
+    .challenge-card.solved .challenge-badge { background:#D4EDDA; color:var(--green); }
+    .feedback { margin-top:9px; padding:9px 12px; border-radius:8px; font-size:0.86rem; display:none; }
+    .feedback.ok { display:block; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; }
+    .feedback.err { display:block; background:#FFF5F5; border:1px solid #F5C2C7; color:#842029; }
+    .input-inline { padding:6px 10px; border:1px solid var(--border); border-radius:7px; font-size:0.9rem; font-weight:700; }
+    #ggb-container { width:100%; min-height:450px; border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; }
+    .footer-note { text-align:center; font-size:0.78rem; color:var(--muted); padding:10px 18px 18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="topbar-tag">UMG · Ingeniería en Sistemas · Cálculo I (013) · Unidad 2 · Semana 11</div>
+      <h1>Laboratorio Interactivo: Razones de Cambio Relacionadas (RCR) y Optimización</h1>
+    </div>
+    <div style="font-size:0.82rem; color:#DCEAF7;">Ing. Raúl G. Rendón</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="explora">1. Explora (RCR + Optimización)</button>
+    <button class="tab-btn" data-tab="retos">2. Retos Interactivos (<span id="scoreBadge">0/3</span>)</button>
+    <button class="tab-btn" data-tab="geogebra">3. Sandbox GeoGebra</button>
+  </div>
+
+  <section id="tab-explora" class="panel active">
+    <div class="case-pills">
+      <button class="pill active" data-mode="ladder">RCR: Escalera 10 m deslizándose (Ej. 2)</button>
+      <button class="pill" data-mode="river">Optimización: Terreno junto al Río 120 m (Ej. 5)</button>
+      <button class="pill" data-mode="box">Optimización: Caja abierta 12×12 (Ej. 6)</button>
+    </div>
+    <div class="formula-bar" id="formulaBar"></div>
+
+    <div class="layout-2col">
+      <div class="card">
+        <canvas id="expCanvas" width="640" height="370"></canvas>
+        <div class="controls">
+          <div class="slider-row">
+            <label id="pLabel" style="font-weight:700; color:var(--navy); min-width:105px;">Base x (m):</label>
+            <input type="range" id="pSlider" min="1.5" max="9.6" step="0.1" value="6.0" />
+            <span id="pRead" style="font-weight:800; color:var(--teal); min-width:95px;">x = 6.0 m</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn navy" id="btnSnap">🎯 Ir al instante / óptimo del PDF</button>
+            <button class="btn outline" id="btnAnim">▶ Animar</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label" id="lbl1">Altura y</div><div class="stat-val" id="st1">8.00 m</div></div>
+          <div class="stat"><div class="stat-label" id="lbl2">Velocidad dy/dt</div><div class="stat-val" id="st2" style="color:var(--red);">-1.50 m/s</div></div>
+        </div>
+        <div id="infoBox" style="background:#F8FAFC; border:1px solid #DCE5F0; border-radius:8px; padding:10px; font-size:0.84rem; margin-bottom:10px;"></div>
+        <p id="modeNote" style="font-size:0.82rem; color:var(--muted); margin:0;"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-retos" class="panel">
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+        <strong style="color:var(--navy);">Progreso de Retos — Semana 11 (Cierre Unidad 2)</strong>
+        <span id="progressText" style="font-weight:700; color:var(--teal);">0 de 3 completados</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div id="allDoneBanner" style="display:none; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; padding:9px 12px; border-radius:8px; font-weight:700;">
+        🎉 ¡Unidad 2 completada! Estás listo para la Tarea 7 en Canvas, tu avance del Proyecto I y el Parcial 2.
+      </div>
+    </div>
+
+    <div class="challenge-card" id="ch1">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 1 · RCR: Escalera de 10 m cuando x = 8 m</strong><span class="challenge-badge" id="ch1Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Con <strong>L = 10 m</strong> y <strong>dx/dt = +2 m/s</strong>, si ahora la base está en <strong>x = 8 m</strong> (entonces y = 6 m), ¿qué tan rápido baja el extremo superior (<strong>dy/dt</strong> en m/s, con 2 decimales)?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>dy/dt =</strong></label><input type="number" step="0.01" id="r1Ans" class="input-inline" style="width:105px;" placeholder="-2.67" />
+        <button class="btn navy" id="r1Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r1Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch2">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 2 · Optimización de Clúster (Ejemplo 7 del PDF)</strong><span class="challenge-badge" id="ch2Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">El costo diario de operar <em>x</em> servidores es <strong>C(x) = x² − 16x + 100</strong>. ¿Cuál es el <strong>costo mínimo diario</strong> en dólares?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>C mínimo ($) =</strong></label><input type="number" step="1" id="r2Ans" class="input-inline" style="width:95px;" placeholder="USD" />
+        <button class="btn navy" id="r2Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r2Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch3">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 3 · Caja Abierta de Volumen Máximo (Ejemplo 6)</strong><span class="challenge-badge" id="ch3Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">En un cartón de <strong>12 × 12 cm</strong> se cortan esquinas de lado <strong>x</strong>: <strong>V(x) = x(12 − 2x)²</strong>. ¿Cuál es el <strong>volumen máximo (cm³)</strong> que se alcanza en x = 2 cm?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>V máx =</strong></label><input type="number" step="1" id="r3Ans" class="input-inline" style="width:95px;" placeholder="cm³" />
+        <button class="btn navy" id="r3Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r3Fb"></div>
+    </div>
+  </section>
+
+  <section id="tab-geogebra" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div><strong style="color:var(--navy);">Sandbox Oficial de GeoGebra Graphing Calculator</strong><div style="font-size:0.83rem; color:var(--muted);">Modela funciones objetivo de optimización y valida el punto donde f'(x) = 0.</div></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn navy" onclick="loadGgb('x*(120-2*x)', 0, 65, -200, 2100)">Terreno Río A(x)</button>
+          <button class="btn" onclick="loadGgb('x*(12-2*x)^2', 0, 7, -20, 150)">Caja V(x)</button>
+          <button class="btn amber" onclick="loadGgb('12*x + 432/x + 80', 0, 18, 150, 420)">Proyecto I · Clúster C(x)</button>
+        </div>
+      </div>
+      <div id="ggb-container"><div id="ggb-status" style="padding:36px; text-align:center; color:var(--muted);">Cargando GeoGebra...</div></div>
+    </div>
+  </section>
+
+  <div class="footer-note"><strong>Ing. Raúl G. Rendón</strong> · Universidad Mariano Gálvez · Facultad de Ingeniería en Sistemas · Cálculo I (013)</div>
+
+  <script>
+    let ggbLoaded = false, ggbApi = null, animId = null, mode = "ladder";
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "geogebra" && !ggbLoaded) initGeoGebra();
+      });
+    });
+
+    const canvas = document.getElementById("expCanvas"), ctx = canvas.getContext("2d");
+    const pS = document.getElementById("pSlider");
+
+    function setMode(m) {
+      if (animId) { cancelAnimationFrame(animId); animId = null; }
+      mode = m;
+      document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.mode === m));
+      if (m === "ladder") {
+        document.getElementById("pLabel").textContent = "Base x (m):";
+        pS.min = 1.5; pS.max = 9.5; pS.step = 0.1; pS.value = "6.0";
+        document.getElementById("formulaBar").innerHTML = "<strong>RCR (Escalera 10 m): x² + y² = 100</strong> → <strong>dy/dt = −(x / y) · (dx/dt)</strong> con dx/dt = +2 m/s";
+        document.getElementById("modeNote").textContent = "Aunque la base se aleja a velocidad constante (+2 m/s), el extremo superior acelera drásticamente al acercarse al suelo (y → 0).";
+      } else if (m === "river") {
+        document.getElementById("pLabel").textContent = "Ancho x (m):";
+        pS.min = 2; pS.max = 58; pS.step = 1; pS.value = "30";
+        document.getElementById("formulaBar").innerHTML = "<strong>Optimización (120 m de malla, 3 lados):</strong> y = 120 − 2x → <strong>A(x) = 120x − 2x²</strong>";
+        document.getElementById("modeNote").textContent = "Observa en el gráfico derecho que A'(x) = 120 − 4x se anula exactamente en x = 30 m (y = 60 m), maximizando A = 1800 m².";
+      } else {
+        document.getElementById("pLabel").textContent = "Corte x (cm):";
+        pS.min = 0.2; pS.max = 5.8; pS.step = 0.1; pS.value = "2.0";
+        document.getElementById("formulaBar").innerHTML = "<strong>Optimización (Cartón 12×12):</strong> <strong>V(x) = x(12 − 2x)²</strong> en dominio (0, 6)";
+        document.getElementById("modeNote").textContent = "Si x es muy pequeño la caja es muy baja; si x → 6 la base desaparece. El balance óptimo ocurre en x = 2 cm (V = 128 cm³).";
+      }
+      draw();
+    }
+
+    function draw() {
+      const W = canvas.width, H = canvas.height;
+      ctx.clearRect(0, 0, W, H);
+      const x = parseFloat(pS.value);
+
+      if (mode === "ladder") {
+        const y = Math.sqrt(100 - x * x), dxdt = 2.0, dydt = -(x / y) * dxdt;
+        const ox = 85, oy = H - 55, sc = 28;
+        // Wall & floor
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 5;
+        ctx.beginPath(); ctx.moveTo(ox, oy - 10.5 * sc); ctx.lineTo(ox, oy); ctx.lineTo(ox + 11.5 * sc, oy); ctx.stroke();
+        // Ladder
+        ctx.strokeStyle = "#9E1B32"; ctx.lineWidth = 6; ctx.lineCap = "round";
+        ctx.beginPath(); ctx.moveTo(ox, oy - y * sc); ctx.lineTo(ox + x * sc, oy); ctx.stroke();
+        // Velocity arrows
+        ctx.strokeStyle = "#0B6E8C"; ctx.lineWidth = 2.5;
+        ctx.beginPath(); ctx.moveTo(ox + x * sc, oy - 16); ctx.lineTo(ox + x * sc + 42, oy - 16); ctx.stroke();
+        ctx.fillStyle = "#0B6E8C"; ctx.font = "bold 12px Segoe UI"; ctx.fillText("dx/dt = +2 m/s", ox + x * sc - 10, oy - 24);
+        ctx.strokeStyle = "#D9822B"; ctx.lineWidth = 2.5;
+        const vyLen = Math.min(80, Math.abs(dydt) * 18);
+        ctx.beginPath(); ctx.moveTo(ox + 16, oy - y * sc); ctx.lineTo(ox + 16, oy - y * sc + vyLen); ctx.stroke();
+        ctx.fillStyle = "#D9822B"; ctx.fillText(`dy/dt = ${dydt.toFixed(2)} m/s`, ox + 26, oy - y * sc + 16);
+        // Labels
+        ctx.fillStyle = "#0F2C59"; ctx.font = "bold 13px Segoe UI";
+        ctx.fillText(`y = ${y.toFixed(2)} m`, ox - 74, oy - (y * sc) / 2);
+        ctx.fillText(`x = ${x.toFixed(1)} m`, ox + (x * sc) / 2 - 22, oy + 24);
+        ctx.fillStyle = "#9E1B32"; ctx.fillText("L = 10 m", ox + (x * sc) / 2 + 12, oy - (y * sc) / 2 - 8);
+
+        document.getElementById("pRead").textContent = `x = ${x.toFixed(1)} m`;
+        document.getElementById("lbl1").textContent = "Altura y"; document.getElementById("st1").textContent = `${y.toFixed(2)} m`;
+        document.getElementById("lbl2").textContent = "Razón dy/dt"; document.getElementById("st2").textContent = `${dydt.toFixed(2)} m/s`;
+        document.getElementById("infoBox").innerHTML = `<strong>Sustitución instantánea:</strong><br/>y = √(100 − ${x.toFixed(1)}²) = ${y.toFixed(2)} m<br/>dy/dt = −(${x.toFixed(1)} / ${y.toFixed(2)}) · (2) = <strong>${dydt.toFixed(3)} m/s</strong>`;
+      } else if (mode === "river") {
+        const y = 120 - 2 * x, A = x * y, dA = 120 - 4 * x;
+        // Left: river + rectangle diagram
+        ctx.fillStyle = "#CBE8F6"; ctx.fillRect(20, 28, 250, 42);
+        ctx.fillStyle = "#0B6E8C"; ctx.font = "bold 12px Segoe UI"; ctx.fillText("~~~ RÍO (sin malla) ~~~", 78, 53);
+        const rw = (y / 120) * 230, rh = (x / 60) * 210;
+        const rx = 20 + (250 - rw) / 2, ry = 70;
+        ctx.fillStyle = "rgba(30,126,52,0.22)"; ctx.fillRect(rx, ry, rw, rh);
+        ctx.strokeStyle = "#1E7E34"; ctx.lineWidth = 3;
+        ctx.beginPath(); ctx.moveTo(rx, ry); ctx.lineTo(rx, ry + rh); ctx.lineTo(rx + rw, ry + rh); ctx.lineTo(rx + rw, ry); ctx.stroke();
+        ctx.fillStyle = "#0F2C59"; ctx.font = "bold 12px Segoe UI";
+        ctx.fillText(`x=${x}m`, rx + rw + 6, ry + rh / 2);
+        ctx.fillText(`y=${y}m`, rx + rw / 2 - 22, ry + rh + 18);
+        ctx.fillText(`A = ${A} m²`, rx + rw / 2 - 34, ry + rh / 2);
+
+        // Right: A(x) parabola
+        const gx0 = 325, gy0 = H - 55, gw = 285, gh = 265;
+        const mx = v => gx0 + (v / 60) * gw, my = v => gy0 - (v / 2000) * gh;
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(gx0, gy0 - gh); ctx.lineTo(gx0, gy0); ctx.lineTo(gx0 + gw, gy0); ctx.stroke();
+        ctx.strokeStyle = "#0F2C59"; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 120; i++) { const vx = i * 0.5, vy = 120 * vx - 2 * vx * vx; if (i === 0) ctx.moveTo(mx(vx), my(vy)); else ctx.lineTo(mx(vx), my(vy)); }
+        ctx.stroke();
+        ctx.fillStyle = "#1E7E34"; ctx.beginPath(); ctx.arc(mx(30), my(1800), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#9E1B32"; ctx.beginPath(); ctx.arc(mx(x), my(A), 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0F2C59"; ctx.font = "bold 11px Segoe UI"; ctx.fillText("Curva A(x) = 120x − 2x²", gx0 + 60, 42);
+
+        document.getElementById("pRead").textContent = `x = ${x} m`;
+        document.getElementById("lbl1").textContent = "Área A(x)"; document.getElementById("st1").textContent = `${A} m²`;
+        document.getElementById("lbl2").textContent = "Derivada A'(x)"; document.getElementById("st2").textContent = `${dA}`;
+        document.getElementById("infoBox").innerHTML = `<strong>Dimensiones actuales:</strong><br/>Ancho x = ${x} m · Largo y = ${y} m<br/>A'(x) = 120 − 4(${x}) = <strong>${dA}</strong> ${dA === 0 ? "→ ¡MÁXIMO!" : ""}`;
+      } else {
+        const s = 12 - 2 * x, V = x * s * s, dV = 12 * (x - 6) * (x - 2);
+        // Left: 12x12 sheet with corner cutouts
+        const bx = 45, by = 60, B = 210, px = (x / 12) * B;
+        ctx.fillStyle = "#F8E8C8"; ctx.fillRect(bx, by, B, B);
+        ctx.strokeStyle = "#8A4B08"; ctx.lineWidth = 2; ctx.strokeRect(bx, by, B, B);
+        ctx.fillStyle = "#FFFFFF";
+        [[bx, by], [bx + B - px, by], [bx, by + B - px], [bx + B - px, by + B - px]].forEach(([cx, cy]) => {
+          ctx.fillRect(cx, cy, px, px); ctx.strokeStyle = "#9E1B32"; ctx.strokeRect(cx, cy, px, px);
+        });
+        ctx.save(); ctx.setLineDash([4, 3]); ctx.strokeStyle = "#0F2C59"; ctx.strokeRect(bx + px, by + px, B - 2 * px, B - 2 * px); ctx.restore();
+        ctx.fillStyle = "#0F2C59"; ctx.font = "bold 12px Segoe UI"; ctx.fillText(`Base: ${s.toFixed(1)}×${s.toFixed(1)} cm`, bx + 42, by + B + 22);
+
+        // Right: V(x) curve
+        const gx0 = 325, gy0 = H - 55, gw = 285, gh = 265;
+        const mx = v => gx0 + (v / 6) * gw, my = v => gy0 - (v / 145) * gh;
+        ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2;
+        ctx.beginPath(); ctx.moveTo(gx0, gy0 - gh); ctx.lineTo(gx0, gy0); ctx.lineTo(gx0 + gw, gy0); ctx.stroke();
+        ctx.strokeStyle = "#0F2C59"; ctx.lineWidth = 2.6; ctx.beginPath();
+        for (let i = 0; i <= 120; i++) { const vx = i * 0.05, vy = vx * (12 - 2 * vx) ** 2; if (i === 0) ctx.moveTo(mx(vx), my(vy)); else ctx.lineTo(mx(vx), my(vy)); }
+        ctx.stroke();
+        ctx.fillStyle = "#1E7E34"; ctx.beginPath(); ctx.arc(mx(2), my(128), 5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#9E1B32"; ctx.beginPath(); ctx.arc(mx(x), my(V), 6.5, 0, Math.PI * 2); ctx.fill();
+        ctx.fillStyle = "#0F2C59"; ctx.font = "bold 11px Segoe UI"; ctx.fillText("Volumen V(x) = x(12 − 2x)²", gx0 + 55, 42);
+
+        document.getElementById("pRead").textContent = `x = ${x.toFixed(1)} cm`;
+        document.getElementById("lbl1").textContent = "Volumen V(x)"; document.getElementById("st1").textContent = `${V.toFixed(1)} cm³`;
+        document.getElementById("lbl2").textContent = "Derivada V'(x)"; document.getElementById("st2").textContent = `${dV.toFixed(1)}`;
+        document.getElementById("infoBox").innerHTML = `<strong>Caja resultante:</strong><br/>Base ${s.toFixed(1)} × ${s.toFixed(1)} cm, altura ${x.toFixed(1)} cm<br/>V'(x) = <strong>${dV.toFixed(2)}</strong> ${Math.abs(x - 2) < 0.05 ? "→ ¡VOLUMEN MÁXIMO!" : ""}`;
+      }
+    }
+
+    document.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => setMode(p.dataset.mode)));
+    pS.addEventListener("input", draw);
+    document.getElementById("btnSnap").addEventListener("click", () => {
+      pS.value = mode === "ladder" ? "6.0" : (mode === "river" ? "30" : "2.0");
+      draw();
+    });
+    document.getElementById("btnAnim").addEventListener("click", () => {
+      if (animId) { cancelAnimationFrame(animId); animId = null; return; }
+      const step = () => {
+        const inc = mode === "river" ? 0.5 : 0.06;
+        let v = parseFloat(pS.value) + inc;
+        if (v > parseFloat(pS.max)) v = parseFloat(pS.min);
+        pS.value = v.toFixed(2); draw();
+        animId = requestAnimationFrame(step);
+      };
+      animId = requestAnimationFrame(step);
+    });
+
+    const solved = { 1:false, 2:false, 3:false };
+    function upd() {
+      const n = Object.values(solved).filter(Boolean).length;
+      document.getElementById("scoreBadge").textContent = `${n}/3`;
+      document.getElementById("progressText").textContent = `${n} de 3 completados`;
+      document.getElementById("progressFill").style.width = `${(n/3)*100}%`;
+      document.getElementById("allDoneBanner").style.display = n === 3 ? "block" : "none";
+    }
+    document.getElementById("r1Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r1Ans").value), fb = document.getElementById("r1Fb");
+      if (Math.abs(v - (-8 / 3)) < 0.03) {
+        solved[1] = true; document.getElementById("ch1").classList.add("solved"); document.getElementById("ch1Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Correcto!</strong> dy/dt = −(8/6)·2 = −8/3 ≈ <strong>−2.67 m/s</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Mueve x = 8.0 m en la pestaña Explora (cuida el signo negativo)."; }
+      upd();
+    });
+    document.getElementById("r2Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r2Ans").value), fb = document.getElementById("r2Fb");
+      if (Math.abs(v - 36) < 0.01) {
+        solved[2] = true; document.getElementById("ch2").classList.add("solved"); document.getElementById("ch2Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Exacto!</strong> C'(x) = 2x − 16 = 0 → x = 8 servidores → C(8) = 64 − 128 + 100 = <strong>$36</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Halla primero x* con C'(x) = 0 y luego evalúa C(x*)."; }
+      upd();
+    });
+    document.getElementById("r3Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r3Ans").value), fb = document.getElementById("r3Fb");
+      if (Math.abs(v - 128) < 0.01) {
+        solved[3] = true; document.getElementById("ch3").classList.add("solved"); document.getElementById("ch3Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Perfecto!</strong> V(2) = 2 · (12 − 4)² = 2 · 64 = <strong>128 cm³</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Sustituye x = 2 en x(12 − 2x)²."; }
+      upd();
+    });
+
+    function initGeoGebra() {
+      ggbLoaded = true; const st = document.getElementById("ggb-status");
+      const s = document.createElement("script"); s.src = "https://www.geogebra.org/apps/deployggb.js";
+      s.onload = () => { st.remove(); new GGBApplet({ appName:"graphing", width:document.getElementById("ggb-container").clientWidth||860, height:460, showToolBar:false, showAlgebraInput:true, showMenuBar:false, language:"es", appletOnLoad: api => { ggbApi = api; loadGgb("x*(120-2*x)", 0, 65, -200, 2100); } }, true).inject("ggb-container"); };
+      s.onerror = () => { st.textContent = "GeoGebra requiere conexión a internet."; };
+      document.head.appendChild(s);
+    }
+    function loadGgb(expr, x1, x2, y1, y2) {
+      if (!ggbApi) return; ggbApi.reset();
+      ggbApi.evalCommand(`f(x) = ${expr}`); ggbApi.evalCommand("g(x) = f'(x)");
+      ggbApi.setCoordSystem(x1, x2, y1, y2);
+    }
+    setMode("ladder");
+  </script>
+</body>
+</html>

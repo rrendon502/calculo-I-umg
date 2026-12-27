@@ -9,17 +9,24 @@
     * { box-sizing:border-box; }
     body { margin:0; font-family:"Segoe UI",Calibri,system-ui,-apple-system,sans-serif; background:var(--bg); color:var(--text); }
     header { background:linear-gradient(135deg,var(--navy) 0%,#163F7A 100%); color:#fff; padding:28px 20px; border-bottom:4px solid var(--red); }
-    .wrap { max-width:980px; margin:0 auto; }
+    .wrap { max-width:1020px; margin:0 auto; }
     .tag { font-size:0.82rem; font-weight:700; letter-spacing:0.06em; color:#9AD7EB; text-transform:uppercase; }
     h1 { margin:6px 0 6px; font-size:1.75rem; }
     .subtitle { margin:0; color:#DCEAF7; font-size:0.98rem; }
     main { padding:26px 20px 44px; }
-    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(275px,1fr)); gap:16px; margin-top:16px; }
-    .card { background:var(--card); border:1px solid var(--border); border-top:4px solid var(--teal); border-radius:12px; padding:18px; box-shadow:0 2px 8px rgba(15,44,89,0.06); display:flex; flex-direction:column; justify-content:space-between; }
-    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.75rem; font-weight:700; margin-bottom:8px; background:#E7F3F7; color:var(--teal); }
-    .card h2 { margin:0 0 6px; font-size:1.08rem; color:var(--navy); }
-    .card p { margin:0 0 14px; font-size:0.9rem; color:var(--muted); line-height:1.45; }
-    .btn { display:inline-block; text-align:center; text-decoration:none; background:var(--navy); color:#fff; font-weight:700; padding:9px 14px; border-radius:8px; font-size:0.9rem; }
+    .unit-hdr { color:var(--navy); margin:26px 0 6px; padding-bottom:6px; border-bottom:2px solid var(--teal); font-size:1.22rem; }
+    .unit-hdr.u2 { border-bottom-color:var(--navy); }
+    .unit-hdr.u3 { border-bottom-color:var(--red); }
+    .grid { display:grid; grid-template-columns:repeat(auto-fill,minmax(280px,1fr)); gap:15px; margin-top:14px; }
+    .card { background:var(--card); border:1px solid var(--border); border-top:4px solid var(--teal); border-radius:12px; padding:17px; box-shadow:0 2px 8px rgba(15,44,89,0.06); display:flex; flex-direction:column; justify-content:space-between; }
+    .card.u2 { border-top-color:var(--navy); }
+    .card.u3 { border-top-color:var(--red); }
+    .badge { display:inline-block; padding:3px 9px; border-radius:999px; font-size:0.74rem; font-weight:700; margin-bottom:8px; background:#E7F3F7; color:var(--teal); }
+    .card.u2 .badge { background:#E8EFF7; color:var(--navy); }
+    .card.u3 .badge { background:#FDECEC; color:var(--red); }
+    .card h2 { margin:0 0 6px; font-size:1.05rem; color:var(--navy); }
+    .card p { margin:0 0 14px; font-size:0.88rem; color:var(--muted); line-height:1.45; }
+    .btn { display:inline-block; text-align:center; text-decoration:none; background:var(--navy); color:#fff; font-weight:700; padding:9px 14px; border-radius:8px; font-size:0.88rem; }
     .btn:hover { background:var(--teal); }
     footer { border-top:1px solid var(--border); padding:16px 20px; color:var(--muted); font-size:0.85rem; display:flex; justify-content:space-between; flex-wrap:wrap; gap:8px; }
   </style>
@@ -28,59 +35,40 @@
   <header>
     <div class="wrap">
       <div class="tag">Universidad Mariano Gálvez · Facultad de Ingeniería en Sistemas</div>
-      <h1>Cálculo I (Código 013) · Laboratorios Interactivos</h1>
-      <p class="subtitle">Simuladores visuales, retos verificables y sandbox de GeoGebra integrados con Instructure Canvas</p>
+      <h1>Cálculo I (Código 013) · Portal de 14 Laboratorios Interactivos</h1>
+      <p class="subtitle">Simuladores visuales, retos verificables y sandbox de GeoGebra integrados con Instructure Canvas y códigos QR</p>
     </div>
   </header>
   <main class="wrap">
-    <h2 style="color:var(--navy); margin-bottom:4px;">Unidad 1 · Límites y Fundamentos de la Derivada (5 Laboratorios Activos)</h2>
-    <p style="color:var(--muted); margin-top:0;">Selecciona el laboratorio correspondiente a la semana de clase:</p>
+    <h2 class="unit-hdr" style="margin-top:0;">Unidad 1 · Límites y Fundamentos de la Derivada (Semanas 1–5)</h2>
     <div class="grid">
-      <div class="card">
-        <div>
-          <span class="badge">SEMANA 1 · ACTIVO</span>
-          <h2>Límite Intuitivo y Tabla Viva</h2>
-          <p>Explora agujeros, saltos, tramos y asíntotas con tabla numérica en vivo, 3 retos con verificación y Sandbox GeoGebra.</p>
-        </div>
-        <a class="btn" href="./lab-semana-01.html">Abrir Laboratorio Semana 1 →</a>
-      </div>
-      <div class="card">
-        <div>
-          <span class="badge">SEMANA 2 · ACTIVO</span>
-          <h2>Compresión y Límites Trigonométricos</h2>
-          <p>Deslizador de k y m en sen(kx)/x y lupa de zoom al origen para el Teorema del Emparedado x² sen(1/x).</p>
-        </div>
-        <a class="btn" href="./lab-semana-02.html">Abrir Laboratorio Semana 2 →</a>
-      </div>
-      <div class="card">
-        <div>
-          <span class="badge">SEMANA 3 · ACTIVO</span>
-          <h2>«Repara el Puente» y Doble Asíntota</h2>
-          <p>Continuidad por parámetros (k, a, b) y comportamiento hacia +∞ y −∞ de funciones con radicales.</p>
-        </div>
-        <a class="btn" href="./lab-semana-03.html">Abrir Laboratorio Semana 3 →</a>
-      </div>
-      <div class="card">
-        <div>
-          <span class="badge">SEMANA 4 · ACTIVO</span>
-          <h2>De la Secante a la Tangente</h2>
-          <p>Animación h → 0 en vivo, recta tangente, recta normal y casos de no derivabilidad como |x|.</p>
-        </div>
-        <a class="btn" href="./lab-semana-04.html">Abrir Laboratorio Semana 4 →</a>
-      </div>
-      <div class="card">
-        <div>
-          <span class="badge">SEMANA 5 · ACTIVO</span>
-          <h2>Trazador Vivo de Derivadas</h2>
-          <p>Trazado animado de sen x → cos x, cos x → −sen x y regla del producto x · sen x con Sandbox GeoGebra.</p>
-        </div>
-        <a class="btn" href="./lab-semana-05.html">Abrir Laboratorio Semana 5 →</a>
-      </div>
+      <div class="card"><div><span class="badge">SEMANA 1</span><h2>Límite Intuitivo y Tabla Viva</h2><p>Explora agujeros, saltos, tramos y asíntotas con tabla numérica en vivo y GeoGebra.</p></div><a class="btn" href="./lab-semana-01.html">Abrir Laboratorio S1 →</a></div>
+      <div class="card"><div><span class="badge">SEMANA 2</span><h2>Compresión y Trigonométricos</h2><p>Deslizador en sen(kx)/x y lupa al origen para el Teorema del Emparedado x² sen(1/x).</p></div><a class="btn" href="./lab-semana-02.html">Abrir Laboratorio S2 →</a></div>
+      <div class="card"><div><span class="badge">SEMANA 3</span><h2>«Repara el Puente» y Asíntotas</h2><p>Continuidad por parámetros (k, a, b) y comportamiento hacia +∞ y −∞ con radicales.</p></div><a class="btn" href="./lab-semana-03.html">Abrir Laboratorio S3 →</a></div>
+      <div class="card"><div><span class="badge">SEMANA 4</span><h2>De la Secante a la Tangente</h2><p>Animación h → 0 en vivo, recta tangente, recta normal y no derivabilidad en |x|.</p></div><a class="btn" href="./lab-semana-04.html">Abrir Laboratorio S4 →</a></div>
+      <div class="card"><div><span class="badge">SEMANA 5</span><h2>Trazador Vivo de Derivadas</h2><p>Trazado animado de sen x → cos x, cos x → −sen x y regla del producto x·sen x.</p></div><a class="btn" href="./lab-semana-05.html">Abrir Laboratorio S5 →</a></div>
+    </div>
+
+    <h2 class="unit-hdr u2">Unidad 2 · Derivación Avanzada y Aplicaciones (Semanas 7–11)</h2>
+    <div class="grid">
+      <div class="card u2"><div><span class="badge">SEMANA 7</span><h2>Cadena y Curvas Implícitas</h2><p>Tangente viva en x²+y²=25, Folio de Descartes x³+y³=6xy y regla de la cadena sen(kx).</p></div><a class="btn" href="./lab-semana-07.html">Abrir Laboratorio S7 →</a></div>
+      <div class="card u2"><div><span class="badge">SEMANA 8</span><h2>Trascendentes y Sigmoide IA</h2><p>Explora e^(kx), ln(kx), arctan(kx) y la función sigmoide σ(x) de redes neuronales.</p></div><a class="btn" href="./lab-semana-08.html">Abrir Laboratorio S8 →</a></div>
+      <div class="card u2"><div><span class="badge">SEMANA 10</span><h2>L'Hôpital y Anatomía de Curvas</h2><p>Carrera asintótica ln x vs x² vs eˣ y diagnóstico interactivo de f, f' y f''.</p></div><a class="btn" href="./lab-semana-10.html">Abrir Laboratorio S10 →</a></div>
+      <div class="card u2"><div><span class="badge">SEMANA 11</span><h2>RCR y Optimización en Vivo</h2><p>Escalera deslizándose 10 m animada, terreno junto al río 120 m y caja abierta 12×12.</p></div><a class="btn" href="./lab-semana-11.html">Abrir Laboratorio S11 →</a></div>
+    </div>
+
+    <h2 class="unit-hdr u3">Unidad 3 · Cálculo Integral: Puente a Cálculo II (Semanas 13–17)</h2>
+    <div class="grid">
+      <div class="card u3"><div><span class="badge">SEMANA 13</span><h2>Linealización L(x) y Familia +C</h2><p>Compara Δy vs dy en √x y ajusta la constante C para resolver un PVI en vivo.</p></div><a class="btn" href="./lab-semana-13.html">Abrir Laboratorio S13 →</a></div>
+      <div class="card u3"><div><span class="badge">SEMANA 14</span><h2>Entrenador de u-Sustitución</h2><p>Ciclo interactivo de 4 pasos (u, du, integrar, regresar a x) en 5 patrones clásicos.</p></div><a class="btn" href="./lab-semana-14.html">Abrir Laboratorio S14 →</a></div>
+      <div class="card u3"><div><span class="badge">SEMANA 15</span><h2>Simulador de Sumas de Riemann</h2><p>Izquierda, Derecha y Punto Medio (n = 2..150) con error en vivo y puente al Proyecto II.</p></div><a class="btn" href="./lab-semana-15.html">Abrir Laboratorio S15 →</a></div>
+      <div class="card u3"><div><span class="badge">SEMANA 16</span><h2>TFC y Área entre Curvas</h2><p>Arrastra el límite superior x para ver A(x) acumularse y comprueba A'(x) = f(x).</p></div><a class="btn" href="./lab-semana-16.html">Abrir Laboratorio S16 →</a></div>
+      <div class="card u3"><div><span class="badge">SEMANA 17</span><h2>Integrales Trascendentes</h2><p>Áreas exactas de 3/x en [1,e], 1/(a²+x²) y 1/√(a²−x²) rumbo al Examen Final.</p></div><a class="btn" href="./lab-semana-17.html">Abrir Laboratorio S17 →</a></div>
     </div>
   </main>
   <footer class="wrap">
     <span><strong>Ing. Raúl G. Rendón</strong> · Facultad de Ingeniería en Sistemas — UMG</span>
-    <span>Optimizado para Instructure Canvas y dispositivos móviles</span>
+    <span>14 laboratorios activos · Optimizado para Instructure Canvas y dispositivos móviles</span>
   </footer>
 </body>
 </html>

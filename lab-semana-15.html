@@ -1,0 +1,312 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Semana 15 · Sumas de Riemann e Integral Definida · UMG</title>
+  <style>
+    :root { --navy:#0F2C59; --teal:#0B6E8C; --red:#9E1B32; --green:#1E7E34; --amber:#D9822B; --bg:#F4F7FB; --card:#fff; --text:#1E293B; --muted:#475569; --border:#CBD5E1; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Calibri,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .topbar { background:linear-gradient(135deg,var(--navy) 0%,#163F7A 100%); color:#fff; padding:14px 18px; border-bottom:3px solid var(--red); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .topbar-tag { font-size:0.75rem; color:#9AD7EB; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; }
+    .topbar h1 { margin:2px 0 0; font-size:1.16rem; }
+    .tabs { display:flex; gap:8px; padding:12px 18px 0; background:#E8EFF7; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .tab-btn { border:1px solid transparent; border-bottom:none; background:transparent; color:var(--muted); font-weight:700; font-size:0.9rem; padding:9px 15px; border-radius:10px 10px 0 0; cursor:pointer; }
+    .tab-btn.active { background:var(--bg); color:var(--navy); border-color:var(--border); position:relative; top:1px; }
+    .panel { display:none; padding:16px 18px 24px; max-width:1080px; margin:0 auto; }
+    .panel.active { display:block; }
+    .layout-2col { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr); gap:16px; align-items:start; }
+    @media (max-width:820px){ .layout-2col { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; box-shadow:0 2px 8px rgba(15,44,89,0.05); }
+    .case-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .pill { border:1px solid var(--border); background:#fff; color:var(--text); padding:6px 11px; border-radius:999px; font-size:0.82rem; font-weight:700; cursor:pointer; }
+    .pill.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .pill.rule.active { background:var(--teal); border-color:var(--teal); }
+    canvas { width:100%; height:auto; display:block; background:#FCFDFE; border:1px solid #DCE5F0; border-radius:8px; }
+    .controls { margin-top:12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; }
+    .slider-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+    input[type="range"] { flex:1; min-width:140px; accent-color:var(--teal); cursor:pointer; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+    .btn { border:none; border-radius:8px; padding:7px 12px; font-size:0.83rem; font-weight:700; cursor:pointer; color:#fff; background:var(--teal); }
+    .btn.navy { background:var(--navy); } .btn.amber { background:var(--amber); } .btn.outline { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .stat { background:#F4F8FC; border:1px solid #DCE6F2; border-radius:8px; padding:8px 10px; }
+    .stat-label { font-size:0.73rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .stat-val { font-size:0.98rem; font-weight:800; color:var(--navy); margin-top:2px; }
+    .formula-bar { background:#E7F3F7; border-left:4px solid var(--teal); padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:0.9rem; }
+    .progress-bar-wrap { background:#E2E8F0; border-radius:999px; height:12px; overflow:hidden; margin:6px 0 12px; }
+    .progress-bar-fill { background:linear-gradient(90deg,var(--teal),var(--green)); height:100%; width:0%; transition:width 0.35s ease; }
+    .challenge-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:15px; margin-bottom:14px; border-left:5px solid var(--navy); }
+    .challenge-card.solved { border-left-color:var(--green); background:#F7FCF8; }
+    .challenge-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .challenge-badge { font-size:0.76rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#E7F3F7; color:var(--teal); }
+    .challenge-card.solved .challenge-badge { background:#D4EDDA; color:var(--green); }
+    .feedback { margin-top:9px; padding:9px 12px; border-radius:8px; font-size:0.86rem; display:none; }
+    .feedback.ok { display:block; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; }
+    .feedback.err { display:block; background:#FFF5F5; border:1px solid #F5C2C7; color:#842029; }
+    .input-inline { padding:6px 10px; border:1px solid var(--border); border-radius:7px; font-size:0.9rem; font-weight:700; }
+    #ggb-container { width:100%; min-height:450px; border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; }
+    .footer-note { text-align:center; font-size:0.78rem; color:var(--muted); padding:10px 18px 18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="topbar-tag">UMG · Ingeniería en Sistemas · Cálculo I (013) · Unidad 3 · Semana 15</div>
+      <h1>Laboratorio Interactivo: Simulador de Sumas de Riemann (Puente Proyecto II)</h1>
+    </div>
+    <div style="font-size:0.82rem; color:#DCEAF7;">Ing. Raúl G. Rendón</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="explora">1. Explora (Rectángulos y Convergencia)</button>
+    <button class="tab-btn" data-tab="retos">2. Retos Interactivos (<span id="scoreBadge">0/3</span>)</button>
+    <button class="tab-btn" data-tab="geogebra">3. Sandbox GeoGebra</button>
+  </div>
+
+  <section id="tab-explora" class="panel active">
+    <div class="case-pills">
+      <button class="pill active" data-fn="x2">Ej. 2–4: x² en [0, 2]</button>
+      <button class="pill" data-fn="sin">sen(x) en [0, π]</button>
+      <button class="pill" data-fn="proj2">Proyecto II (A): 120t·e^(−0.2t²)+40 en [0, 6]</button>
+    </div>
+    <div class="case-pills">
+      <button class="pill rule active" data-rule="right">Suma Derecha (Rₙ)</button>
+      <button class="pill rule" data-rule="left">Suma Izquierda (Lₙ)</button>
+      <button class="pill rule" data-rule="mid">Punto Medio (Mₙ)</button>
+    </div>
+    <div class="formula-bar" id="formulaBar"></div>
+
+    <div class="layout-2col">
+      <div class="card">
+        <canvas id="expCanvas" width="640" height="365"></canvas>
+        <div class="controls">
+          <div class="slider-row">
+            <label style="font-weight:700; color:var(--navy); min-width:110px;">Rectángulos n:</label>
+            <input type="range" id="nSlider" min="2" max="150" step="1" value="4" />
+            <span id="nRead" style="font-weight:800; color:var(--teal); min-width:85px;">n = 4</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn outline" onclick="setN(4)">n = 4</button>
+            <button class="btn outline" onclick="setN(10)">n = 10</button>
+            <button class="btn outline" onclick="setN(50)">n = 50</button>
+            <button class="btn navy" onclick="setN(100)">n = 100</button>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">Suma de Riemann</div><div class="stat-val" id="stApprox">3.7500</div></div>
+          <div class="stat"><div class="stat-label">Integral Exacta</div><div class="stat-val" id="stExact" style="color:var(--green);">2.6667</div></div>
+          <div class="stat"><div class="stat-label">Error Absoluto</div><div class="stat-val" id="stErr" style="color:var(--red);">1.0833</div></div>
+          <div class="stat"><div class="stat-label">Error Relativo (%)</div><div class="stat-val" id="stPct" style="color:var(--amber);">40.63%</div></div>
+        </div>
+        <div id="infoBox" style="background:#F8FAFC; border:1px solid #DCE5F0; border-radius:8px; padding:10px; font-size:0.84rem; margin-bottom:8px;"></div>
+        <p style="font-size:0.82rem; color:var(--muted); margin:0;">Compara <strong>n = 10</strong> con <strong>n = 100</strong> bajo Punto Medio: ¡el error cae casi 100 veces (convergencia cuadrática O(1/n²))!</p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-retos" class="panel">
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+        <strong style="color:var(--navy);">Progreso de Retos — Semana 15 (Sumas de Riemann)</strong>
+        <span id="progressText" style="font-weight:700; color:var(--teal);">0 de 3 completados</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div id="allDoneBanner" style="display:none; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; padding:9px 12px; border-radius:8px; font-weight:700;">
+        🎉 ¡Excelente! Ya comprendes la convergencia de Riemann para tu Anteproyecto del Proyecto II.
+      </div>
+    </div>
+
+    <div class="challenge-card" id="ch1">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 1 · Punto Medio M₄ en ∫₀² x² dx (Ejemplo 3)</strong><span class="challenge-badge" id="ch1Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">En la pestaña Explora selecciona <strong>x² en [0, 2]</strong>, regla <strong>Punto Medio</strong> y <strong>n = 4</strong>. ¿Cuánto vale <strong>M₄</strong> (exacto a 3 decimales)?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>M₄ =</strong></label><input type="number" step="0.001" id="r1Ans" class="input-inline" style="width:105px;" placeholder="2.625" />
+        <button class="btn navy" id="r1Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r1Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch2">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 2 · Aditividad de Intervalos (Ejemplo 5)</strong><span class="challenge-badge" id="ch2Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Si <strong>∫₀⁵ f(x) dx = 12</strong> y <strong>∫₀² f(x) dx = 5</strong>, ¿cuánto vale <strong>∫₂⁵ 3·f(x) dx</strong>?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>Resultado =</strong></label><input type="number" step="1" id="r2Ans" class="input-inline" style="width:95px;" placeholder="Valor" />
+        <button class="btn navy" id="r2Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r2Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch3">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 3 · Área Neta con Signo (Ejemplo 7)</strong><span class="challenge-badge" id="ch3Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Por simetría de función impar, ¿cuánto vale la integral definida <strong>∫₋₅⁵ x³ dx</strong>?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>Integral =</strong></label><input type="number" step="1" id="r3Ans" class="input-inline" style="width:95px;" placeholder="Valor" />
+        <button class="btn navy" id="r3Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r3Fb"></div>
+    </div>
+  </section>
+
+  <section id="tab-geogebra" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div><strong style="color:var(--navy);">Sandbox Oficial de GeoGebra Graphing Calculator</strong><div style="font-size:0.83rem; color:var(--muted);">Usa SumaSuperior, SumaInferior e Integral para explorar particiones.</div></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn navy" onclick="loadGgb('x^2', 0, 2)">x² en [0, 2]</button>
+          <button class="btn" onclick="loadGgb('sin(x)', 0, 3.1416)">sen(x) en [0, π]</button>
+          <button class="btn amber" onclick="loadGgb('120*x*exp(-0.2*x^2)+40', 0, 6)">Proyecto II · r(t)</button>
+        </div>
+      </div>
+      <div id="ggb-container"><div id="ggb-status" style="padding:36px; text-align:center; color:var(--muted);">Cargando GeoGebra...</div></div>
+    </div>
+  </section>
+
+  <div class="footer-note"><strong>Ing. Raúl G. Rendón</strong> · Universidad Mariano Gálvez · Facultad de Ingeniería en Sistemas · Cálculo I (013)</div>
+
+  <script>
+    let ggbLoaded = false, ggbApi = null, curFn = "x2", curRule = "right";
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "geogebra" && !ggbLoaded) initGeoGebra();
+      });
+    });
+
+    const FNS = {
+      x2: { a:0, b:2, ymax:4.5, f: x => x*x, exact: 8/3, title:"<strong>∫₀² x² dx = 8/3 ≈ 2.6667</strong> (Ejemplos 2–4 de la Guía)" },
+      sin: { a:0, b:Math.PI, ymax:1.25, f: x => Math.sin(x), exact: 2.0, title:"<strong>∫₀^π sen(x) dx = 2.0000</strong> (Arco completo del seno)" },
+      proj2: { a:0, b:6, ymax:170, f: x => 120*x*Math.exp(-0.2*x*x) + 40, exact: 300*(1 - Math.exp(-7.2)) + 240, title:"<strong>Proyecto II (Esc. A): ∫₀⁶ (120t·e^(−0.2t²) + 40) dt ≈ 539.7760 GB</strong>" }
+    };
+    const canvas = document.getElementById("expCanvas"), ctx = canvas.getContext("2d");
+    const nS = document.getElementById("nSlider");
+
+    function setN(val) { nS.value = val; draw(); }
+    window.setN = setN;
+
+    function draw() {
+      const cfg = FNS[curFn], n = parseInt(nS.value, 10);
+      const W = canvas.width, H = canvas.height, pad = 42;
+      const mx = x => pad + ((x - cfg.a) / (cfg.b - cfg.a)) * (W - 2 * pad);
+      const my = y => H - pad - (y / cfg.ymax) * (H - 2 * pad);
+      ctx.clearRect(0, 0, W, H);
+
+      ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+      for (let i = 0; i <= 4; i++) {
+        const gy = cfg.ymax * (i / 4);
+        ctx.beginPath(); ctx.moveTo(pad, my(gy)); ctx.lineTo(W - pad, my(gy)); ctx.stroke();
+        ctx.fillStyle = "#64748B"; ctx.font = "11px Segoe UI"; ctx.textAlign = "right"; ctx.fillText(gy.toFixed(1), pad - 6, my(gy) + 4);
+      }
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pad, pad); ctx.lineTo(pad, H - pad); ctx.lineTo(W - pad, H - pad); ctx.stroke();
+
+      const dx = (cfg.b - cfg.a) / n;
+      let sum = 0;
+      for (let k = 0; k < n; k++) {
+        const xl = cfg.a + k * dx, xr = xl + dx;
+        const xs = curRule === "left" ? xl : (curRule === "right" ? xr : xl + dx / 2);
+        const h = cfg.f(xs);
+        sum += h * dx;
+        const x1 = mx(xl), x2 = mx(xr), yTop = my(h), yBot = my(0);
+        ctx.fillStyle = curRule === "mid" ? "rgba(30,126,52,0.28)" : (curRule === "left" ? "rgba(217,130,43,0.28)" : "rgba(11,110,140,0.28)");
+        ctx.fillRect(x1, yTop, Math.max(1, x2 - x1), yBot - yTop);
+        if (n <= 60) {
+          ctx.strokeStyle = curRule === "mid" ? "#1E7E34" : (curRule === "left" ? "#D9822B" : "#0B6E8C");
+          ctx.lineWidth = n <= 20 ? 1.2 : 0.6;
+          ctx.strokeRect(x1, yTop, x2 - x1, yBot - yTop);
+        }
+      }
+
+      // Curve on top
+      ctx.strokeStyle = "#0F2C59"; ctx.lineWidth = 2.8; ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const x = cfg.a + (cfg.b - cfg.a) * (i / 240), y = cfg.f(x);
+        if (i === 0) ctx.moveTo(mx(x), my(y)); else ctx.lineTo(mx(x), my(y));
+      }
+      ctx.stroke();
+
+      ctx.fillStyle = "#475569"; ctx.font = "11px Segoe UI"; ctx.textAlign = "center";
+      ctx.fillText(cfg.a.toFixed(1), mx(cfg.a), H - pad + 16);
+      ctx.fillText(((cfg.a + cfg.b)/2).toFixed(2), mx((cfg.a + cfg.b)/2), H - pad + 16);
+      ctx.fillText(cfg.b.toFixed(2), mx(cfg.b), H - pad + 16);
+
+      const err = Math.abs(sum - cfg.exact), pct = (err / cfg.exact) * 100;
+      document.getElementById("nRead").textContent = `n = ${n}`;
+      document.getElementById("formulaBar").innerHTML = cfg.title;
+      document.getElementById("stApprox").textContent = sum.toFixed(4);
+      document.getElementById("stExact").textContent = cfg.exact.toFixed(4);
+      document.getElementById("stErr").textContent = err.toFixed(5);
+      document.getElementById("stPct").textContent = `${pct.toFixed(4)}%`;
+      const ruleName = curRule === "left" ? "Izquierda (Lₙ)" : (curRule === "right" ? "Derecha (Rₙ)" : "Punto Medio (Mₙ)");
+      document.getElementById("infoBox").innerHTML = `<strong>Partición actual:</strong><br/>Δx = (${cfg.b.toFixed(2)} − ${cfg.a}) / ${n} = <strong>${dx.toFixed(4)}</strong><br/>Regla: <strong>${ruleName}</strong>`;
+    }
+
+    document.querySelectorAll(".pill[data-fn]").forEach(p => p.addEventListener("click", () => {
+      curFn = p.dataset.fn;
+      document.querySelectorAll(".pill[data-fn]").forEach(x => x.classList.toggle("active", x.dataset.fn === curFn));
+      draw();
+    }));
+    document.querySelectorAll(".pill[data-rule]").forEach(p => p.addEventListener("click", () => {
+      curRule = p.dataset.rule;
+      document.querySelectorAll(".pill[data-rule]").forEach(x => x.classList.toggle("active", x.dataset.rule === curRule));
+      draw();
+    }));
+    nS.addEventListener("input", draw);
+
+    const solved = { 1:false, 2:false, 3:false };
+    function upd() {
+      const n = Object.values(solved).filter(Boolean).length;
+      document.getElementById("scoreBadge").textContent = `${n}/3`;
+      document.getElementById("progressText").textContent = `${n} de 3 completados`;
+      document.getElementById("progressFill").style.width = `${(n/3)*100}%`;
+      document.getElementById("allDoneBanner").style.display = n === 3 ? "block" : "none";
+    }
+    document.getElementById("r1Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r1Ans").value), fb = document.getElementById("r1Fb");
+      if (Math.abs(v - 2.625) < 0.005) {
+        solved[1] = true; document.getElementById("ch1").classList.add("solved"); document.getElementById("ch1Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Exacto!</strong> M₄ = 0.5·(0.25² + 0.75² + 1.25² + 1.75²) = <strong>2.625</strong> (a solo 1.56% del valor exacto 8/3).";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Selecciona Punto Medio y n = 4 arriba en Explora."; }
+      upd();
+    });
+    document.getElementById("r2Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r2Ans").value), fb = document.getElementById("r2Fb");
+      if (Math.abs(v - 21) < 0.01) {
+        solved[2] = true; document.getElementById("ch2").classList.add("solved"); document.getElementById("ch2Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Correcto!</strong> ∫₂⁵ f = 12 − 5 = 7, luego 3 · 7 = <strong>21</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Resta ∫₀⁵ − ∫₀² y multiplica el resultado por 3."; }
+      upd();
+    });
+    document.getElementById("r3Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r3Ans").value), fb = document.getElementById("r3Fb");
+      if (Math.abs(v - 0) < 0.01) {
+        solved[3] = true; document.getElementById("ch3").classList.add("solved"); document.getElementById("ch3Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Perfecto!</strong> El área negativa en [−5, 0] cancela exactamente el área positiva en [0, 5] → <strong>0</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> f(−x) = −f(x) en un intervalo simétrico [−a, a]."; }
+      upd();
+    });
+
+    function initGeoGebra() {
+      ggbLoaded = true; const st = document.getElementById("ggb-status");
+      const s = document.createElement("script"); s.src = "https://www.geogebra.org/apps/deployggb.js";
+      s.onload = () => { st.remove(); new GGBApplet({ appName:"graphing", width:document.getElementById("ggb-container").clientWidth||860, height:460, showToolBar:false, showAlgebraInput:true, showMenuBar:false, language:"es", appletOnLoad: api => { ggbApi = api; loadGgb("x^2", 0, 2); } }, true).inject("ggb-container"); };
+      s.onerror = () => { st.textContent = "GeoGebra requiere conexión a internet."; };
+      document.head.appendChild(s);
+    }
+    function loadGgb(expr, a, b) {
+      if (!ggbApi) return; ggbApi.reset();
+      ggbApi.evalCommand(`f(x) = ${expr}`);
+      ggbApi.evalCommand("n = 8");
+      ggbApi.evalCommand(`R = UpperSum(f, ${a}, ${b}, n)`);
+      ggbApi.evalCommand(`I = Integral(f, ${a}, ${b})`);
+    }
+    draw();
+  </script>
+</body>
+</html>

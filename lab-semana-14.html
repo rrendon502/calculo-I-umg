@@ -1,0 +1,268 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Semana 14 · Integración por Sustitución (u-Sustitución) · UMG</title>
+  <style>
+    :root { --navy:#0F2C59; --teal:#0B6E8C; --red:#9E1B32; --green:#1E7E34; --amber:#D9822B; --bg:#F4F7FB; --card:#fff; --text:#1E293B; --muted:#475569; --border:#CBD5E1; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Calibri,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .topbar { background:linear-gradient(135deg,var(--navy) 0%,#163F7A 100%); color:#fff; padding:14px 18px; border-bottom:3px solid var(--red); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .topbar-tag { font-size:0.75rem; color:#9AD7EB; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; }
+    .topbar h1 { margin:2px 0 0; font-size:1.16rem; }
+    .tabs { display:flex; gap:8px; padding:12px 18px 0; background:#E8EFF7; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .tab-btn { border:1px solid transparent; border-bottom:none; background:transparent; color:var(--muted); font-weight:700; font-size:0.9rem; padding:9px 15px; border-radius:10px 10px 0 0; cursor:pointer; }
+    .tab-btn.active { background:var(--bg); color:var(--navy); border-color:var(--border); position:relative; top:1px; }
+    .panel { display:none; padding:16px 18px 24px; max-width:1080px; margin:0 auto; }
+    .panel.active { display:block; }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:15px; box-shadow:0 2px 8px rgba(15,44,89,0.05); margin-bottom:14px; }
+    .case-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:12px; }
+    .pill { border:1px solid var(--border); background:#fff; color:var(--text); padding:7px 12px; border-radius:999px; font-size:0.83rem; font-weight:700; cursor:pointer; }
+    .pill.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    .stepper { display:grid; grid-template-columns:repeat(auto-fit,minmax(210px,1fr)); gap:12px; margin-top:12px; }
+    .step-box { background:#F8FAFC; border:1px solid #DCE5F0; border-top:4px solid var(--teal); border-radius:10px; padding:12px; opacity:0.35; transition:all 0.25s ease; }
+    .step-box.shown { opacity:1; background:#FFFFFF; border-top-color:var(--navy); box-shadow:0 2px 6px rgba(15,44,89,0.06); }
+    .step-num { font-size:0.74rem; font-weight:800; color:var(--teal); text-transform:uppercase; }
+    .step-math { font-size:1.05rem; font-weight:800; color:var(--navy); margin:6px 0 4px; }
+    .btn { border:none; border-radius:8px; padding:8px 13px; font-size:0.84rem; font-weight:700; cursor:pointer; color:#fff; background:var(--teal); }
+    .btn.navy { background:var(--navy); } .btn.amber { background:var(--amber); } .btn.outline { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .btn-row { display:flex; flex-wrap:wrap; gap:8px; margin-top:10px; }
+    .formula-bar { background:#E7F3F7; border-left:4px solid var(--teal); padding:10px 14px; border-radius:8px; font-size:1.05rem; font-weight:700; color:var(--navy); }
+    .progress-bar-wrap { background:#E2E8F0; border-radius:999px; height:12px; overflow:hidden; margin:6px 0 12px; }
+    .progress-bar-fill { background:linear-gradient(90deg,var(--teal),var(--green)); height:100%; width:0%; transition:width 0.35s ease; }
+    .challenge-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:15px; margin-bottom:14px; border-left:5px solid var(--navy); }
+    .challenge-card.solved { border-left-color:var(--green); background:#F7FCF8; }
+    .challenge-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .challenge-badge { font-size:0.76rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#E7F3F7; color:var(--teal); }
+    .challenge-card.solved .challenge-badge { background:#D4EDDA; color:var(--green); }
+    .feedback { margin-top:9px; padding:9px 12px; border-radius:8px; font-size:0.86rem; display:none; }
+    .feedback.ok { display:block; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; }
+    .feedback.err { display:block; background:#FFF5F5; border:1px solid #F5C2C7; color:#842029; }
+    .input-inline { padding:6px 10px; border:1px solid var(--border); border-radius:7px; font-size:0.9rem; font-weight:700; }
+    #ggb-container { width:100%; min-height:450px; border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; }
+    .footer-note { text-align:center; font-size:0.78rem; color:var(--muted); padding:10px 18px 18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="topbar-tag">UMG · Ingeniería en Sistemas · Cálculo I (013) · Unidad 3 · Semana 14</div>
+      <h1>Laboratorio Interactivo: Entrenador Paso a Paso de u-Sustitución</h1>
+    </div>
+    <div style="font-size:0.82rem; color:#DCEAF7;">Ing. Raúl G. Rendón</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="explora">1. Explora (Entrenador u → du → F(x))</button>
+    <button class="tab-btn" data-tab="retos">2. Retos Interactivos (<span id="scoreBadge">0/3</span>)</button>
+    <button class="tab-btn" data-tab="geogebra">3. Sandbox GeoGebra</button>
+  </div>
+
+  <section id="tab-explora" class="panel active">
+    <div class="card">
+      <div style="font-size:0.86rem; color:var(--muted); margin-bottom:8px;">Elige uno de los 5 patrones clásicos de la Guía de Semana 14 y avanza el ciclo de 4 pasos de <strong>u-sustitución</strong>:</div>
+      <div class="case-pills">
+        <button class="pill active" data-id="p1">1. Potencia: ∫ 2x(x²+1)⁴ dx</button>
+        <button class="pill" data-id="p2">2. Ajuste constante: ∫ x√(x²+5) dx</button>
+        <button class="pill" data-id="p3">3. Trigonométrica: ∫ sen³(x) cos(x) dx</button>
+        <button class="pill" data-id="p4">4. Exponencial: ∫ x·e^(−x²) dx</button>
+        <button class="pill" data-id="p5">5. Logaritmo: ∫ (ln x) / x dx</button>
+      </div>
+      <div class="formula-bar" id="probTitle"></div>
+
+      <div class="btn-row">
+        <button class="btn navy" id="btnNextStep">Avanzar siguiente paso →</button>
+        <button class="btn" id="btnShowAll">Mostrar los 4 pasos</button>
+        <button class="btn outline" id="btnReset">↺ Reiniciar</button>
+      </div>
+
+      <div class="stepper">
+        <div class="step-box" id="s1"><div class="step-num">Paso 1 · Elegir u = g(x)</div><div class="step-math" id="s1m"></div><div style="font-size:0.82rem;color:var(--muted);" id="s1d"></div></div>
+        <div class="step-box" id="s2"><div class="step-num">Paso 2 · Derivar du y ajustar</div><div class="step-math" id="s2m"></div><div style="font-size:0.82rem;color:var(--muted);" id="s2d"></div></div>
+        <div class="step-box" id="s3"><div class="step-num">Paso 3 · Integrar en u</div><div class="step-math" id="s3m"></div><div style="font-size:0.82rem;color:var(--muted);" id="s3d"></div></div>
+        <div class="step-box" id="s4"><div class="step-num">Paso 4 · Regresar a x + C</div><div class="step-math" id="s4m"></div><div style="font-size:0.82rem;color:#1E7E34;font-weight:700;" id="s4d"></div></div>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-retos" class="panel">
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+        <strong style="color:var(--navy);">Progreso de Retos — Semana 14 (u-Sustitución)</strong>
+        <span id="progressText" style="font-weight:700; color:var(--teal);">0 de 3 completados</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div id="allDoneBanner" style="display:none; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; padding:9px 12px; border-radius:8px; font-weight:700;">
+        🎉 ¡Dominas el cambio de variable! Ya estás listo para completar la Tarea 9 en Canvas.
+      </div>
+    </div>
+
+    <div class="challenge-card" id="ch1">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 1 · Ajuste de constante en ∫ e^(5x) dx</strong><span class="challenge-badge" id="ch1Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Si eliges <strong>u = 5x</strong>, entonces <strong>du = 5 dx → dx = (1/k) du</strong>. ¿Cuál es la constante <strong>k</strong> que divide al resultado <strong>(1/k) e^(5x) + C</strong>?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>k =</strong></label><input type="number" step="1" id="r1Ans" class="input-inline" style="width:95px;" placeholder="Valor" />
+        <button class="btn navy" id="r1Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r1Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch2">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 2 · Mejor elección de u para ∫ (3x²) / (x³ + 4) dx</strong><span class="challenge-badge" id="ch2Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Observa que la derivada del denominador aparece exacta en el numerador. ¿Cuál es la integral indefinida?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select id="r2Sel" class="input-inline">
+          <option value="">Elegir...</option>
+          <option value="ln">ln|x³ + 4| + C</option>
+          <option value="pow">−1 / (x³ + 4)² + C</option>
+          <option value="cube">(x³ + 4)² / 2 + C</option>
+        </select>
+        <button class="btn navy" id="r2Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r2Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch3">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 3 · Puente al Proyecto II (Escenario A)</strong><span class="challenge-badge" id="ch3Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Para integrar <strong>∫ 120·t·e^(−0.2t²) dt</strong>, usamos <strong>u = −0.2t²</strong>, así que <strong>du = −0.4t dt</strong>. ¿Por qué factor constante queda multiplicada <strong>∫ eᵘ du</strong>?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>Constante =</strong></label><input type="number" step="1" id="r3Ans" class="input-inline" style="width:105px;" placeholder="Ej. -300" />
+        <button class="btn navy" id="r3Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r3Fb"></div>
+    </div>
+  </section>
+
+  <section id="tab-geogebra" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div><strong style="color:var(--navy);">Sandbox Oficial de GeoGebra Graphing Calculator</strong><div style="font-size:0.83rem; color:var(--muted);">Verifica tus antiderivadas por sustitución graficando f(x) y F'(x).</div></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn navy" onclick="loadGgb('2*x*(x^2+1)^4')">2x(x²+1)⁴</button>
+          <button class="btn" onclick="loadGgb('sin(x)^3 * cos(x)')">sen³(x) cos(x)</button>
+          <button class="btn amber" onclick="loadGgb('x * exp(-x^2)')">x · e^(−x²)</button>
+        </div>
+      </div>
+      <div id="ggb-container"><div id="ggb-status" style="padding:36px; text-align:center; color:var(--muted);">Cargando GeoGebra...</div></div>
+    </div>
+  </section>
+
+  <div class="footer-note"><strong>Ing. Raúl G. Rendón</strong> · Universidad Mariano Gálvez · Facultad de Ingeniería en Sistemas · Cálculo I (013)</div>
+
+  <script>
+    let ggbLoaded = false, ggbApi = null, curId = "p1", stepShown = 1;
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "geogebra" && !ggbLoaded) initGeoGebra();
+      });
+    });
+
+    const PROBS = {
+      p1: {
+        title: "∫ 2x · (x² + 1)⁴ dx &nbsp;&nbsp;(Diferencial exacto)",
+        s1m: "u = x² + 1", s1d: "Lo que está dentro de la potencia elevada a la 4.",
+        s2m: "du = 2x dx", s2d: "Aparece idéntico en el integrando: ¡no falta ninguna constante!",
+        s3m: "∫ u⁴ du = u⁵ / 5 + C", s3d: "Regla básica de la potencia en la nueva variable u.",
+        s4m: "(x² + 1)⁵ / 5 + C", s4d: "✓ Verificación: d/dx[(x²+1)⁵/5] = (x²+1)⁴·2x."
+      },
+      p2: {
+        title: "∫ x · √(x² + 5) dx &nbsp;&nbsp;(Ajuste de constante 1/2)",
+        s1m: "u = x² + 5", s1d: "Expresión dentro de la raíz cuadrada.",
+        s2m: "du = 2x dx → x dx = ½ du", s2d: "Falta un 2, por eso sale ½ fuera de la integral.",
+        s3m: "½ ∫ u^(1/2) du = ½ · (2/3) u^(3/2)", s3d: "Simplificamos ½ · (2/3) = 1/3.",
+        s4m: "(1/3)(x² + 5)^(3/2) + C", s4d: "✓ Verificación: (1/3)(3/2)(x²+5)^(1/2)(2x) = x√(x²+5)."
+      },
+      p3: {
+        title: "∫ sen³(x) · cos(x) dx &nbsp;&nbsp;(Potencia trigonométrica)",
+        s1m: "u = sen(x)", s1d: "La base de la potencia cúbica; su derivada cos(x) está afuera.",
+        s2m: "du = cos(x) dx", s2d: "Sustitución directa sin ajuste de signo.",
+        s3m: "∫ u³ du = u⁴ / 4 + C", s3d: "Integral elemental de potencia.",
+        s4m: "sen⁴(x) / 4 + C", s4d: "✓ Verificación: 4 sen³(x) cos(x) / 4 = sen³(x) cos(x)."
+      },
+      p4: {
+        title: "∫ x · e^(−x²) dx &nbsp;&nbsp;(Exponencial compuesta)",
+        s1m: "u = −x²", s1d: "El exponente completo de la función exponencial.",
+        s2m: "du = −2x dx → x dx = −½ du", s2d: "Cuida el signo negativo al despejar x dx.",
+        s3m: "−½ ∫ eᵘ du = −½ eᵘ + C", s3d: "La integral de eᵘ es simplemente eᵘ.",
+        s4m: "−½ e^(−x²) + C", s4d: "✓ Verificación: −½ e^(−x²)·(−2x) = x e^(−x²)."
+      },
+      p5: {
+        title: "∫ (ln x) / x dx &nbsp;&nbsp;(Patrón logarítmico)",
+        s1m: "u = ln(x)", s1d: "Siempre que veas ln(x) junto con 1/x, prueba u = ln(x).",
+        s2m: "du = (1 / x) dx", s2d: "El factor dx/x se absorbe por completo en du.",
+        s3m: "∫ u du = u² / 2 + C", s3d: "Integral de u¹.",
+        s4m: "(ln x)² / 2 + C", s4d: "✓ Verificación: (2 ln x / 2)·(1/x) = (ln x)/x."
+      }
+    };
+
+    function renderProb() {
+      const p = PROBS[curId];
+      document.getElementById("probTitle").innerHTML = p.title;
+      [1,2,3,4].forEach(i => {
+        document.getElementById(`s${i}m`).textContent = p[`s${i}m`];
+        document.getElementById(`s${i}d`).textContent = p[`s${i}d`];
+        document.getElementById(`s${i}`).classList.toggle("shown", i <= stepShown);
+      });
+    }
+    document.querySelectorAll(".pill").forEach(pl => pl.addEventListener("click", () => {
+      curId = pl.dataset.id; stepShown = 1;
+      document.querySelectorAll(".pill").forEach(x => x.classList.toggle("active", x.dataset.id === curId));
+      renderProb();
+    }));
+    document.getElementById("btnNextStep").addEventListener("click", () => { if (stepShown < 4) stepShown++; renderProb(); });
+    document.getElementById("btnShowAll").addEventListener("click", () => { stepShown = 4; renderProb(); });
+    document.getElementById("btnReset").addEventListener("click", () => { stepShown = 1; renderProb(); });
+
+    const solved = { 1:false, 2:false, 3:false };
+    function upd() {
+      const n = Object.values(solved).filter(Boolean).length;
+      document.getElementById("scoreBadge").textContent = `${n}/3`;
+      document.getElementById("progressText").textContent = `${n} de 3 completados`;
+      document.getElementById("progressFill").style.width = `${(n/3)*100}%`;
+      document.getElementById("allDoneBanner").style.display = n === 3 ? "block" : "none";
+    }
+    document.getElementById("r1Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r1Ans").value), fb = document.getElementById("r1Fb");
+      if (Math.abs(v - 5) < 0.01) {
+        solved[1] = true; document.getElementById("ch1").classList.add("solved"); document.getElementById("ch1Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Correcto!</strong> ∫ e^(5x) dx = <strong>(1/5) e^(5x) + C</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Si u = 5x, entonces dx = du / 5."; }
+      upd();
+    });
+    document.getElementById("r2Btn").addEventListener("click", () => {
+      const v = document.getElementById("r2Sel").value, fb = document.getElementById("r2Fb");
+      if (v === "ln") {
+        solved[2] = true; document.getElementById("ch2").classList.add("solved"); document.getElementById("ch2Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Exacto!</strong> Con u = x³ + 4 y du = 3x² dx queda ∫ du/u = <strong>ln|x³ + 4| + C</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Al sustituir u = x³ + 4, queda ∫ (1/u) du."; }
+      upd();
+    });
+    document.getElementById("r3Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r3Ans").value), fb = document.getElementById("r3Fb");
+      if (Math.abs(v - (-300)) < 0.01) {
+        solved[3] = true; document.getElementById("ch3").classList.add("solved"); document.getElementById("ch3Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Brillante!</strong> 120 / (−0.4) = <strong>−300</strong>, así la integral es −300 e^(−0.2t²) + C.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Divide 120 entre −0.4 (cuida el signo negativo)."; }
+      upd();
+    });
+
+    function initGeoGebra() {
+      ggbLoaded = true; const st = document.getElementById("ggb-status");
+      const s = document.createElement("script"); s.src = "https://www.geogebra.org/apps/deployggb.js";
+      s.onload = () => { st.remove(); new GGBApplet({ appName:"graphing", width:document.getElementById("ggb-container").clientWidth||860, height:460, showToolBar:false, showAlgebraInput:true, showMenuBar:false, language:"es", appletOnLoad: api => { ggbApi = api; loadGgb("x * exp(-x^2)"); } }, true).inject("ggb-container"); };
+      s.onerror = () => { st.textContent = "GeoGebra requiere conexión a internet."; };
+      document.head.appendChild(s);
+    }
+    function loadGgb(expr) {
+      if (!ggbApi) return; ggbApi.reset();
+      ggbApi.evalCommand(`f(x) = ${expr}`); ggbApi.evalCommand("F(x) = Integral(f)");
+      ggbApi.setCoordSystem(-4, 4, -2, 3);
+    }
+    renderProb();
+  </script>
+</body>
+</html>
