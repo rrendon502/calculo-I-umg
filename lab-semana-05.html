@@ -1,0 +1,338 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Laboratorio Semana 5 · Trazador Vivo de Derivadas Trigonométricas · UMG</title>
+  <style>
+    :root { --navy:#0F2C59; --teal:#0B6E8C; --red:#9E1B32; --green:#1E7E34; --amber:#D9822B; --bg:#F4F7FB; --card:#fff; --text:#1E293B; --muted:#475569; --border:#CBD5E1; }
+    * { box-sizing:border-box; }
+    body { margin:0; font-family:"Segoe UI",Calibri,system-ui,sans-serif; background:var(--bg); color:var(--text); line-height:1.45; }
+    .topbar { background:linear-gradient(135deg,var(--navy) 0%,#163F7A 100%); color:#fff; padding:14px 18px; border-bottom:3px solid var(--red); display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; }
+    .topbar-tag { font-size:0.75rem; color:#9AD7EB; font-weight:700; letter-spacing:0.05em; text-transform:uppercase; }
+    .topbar h1 { margin:2px 0 0; font-size:1.18rem; }
+    .tabs { display:flex; gap:8px; padding:12px 18px 0; background:#E8EFF7; border-bottom:1px solid var(--border); flex-wrap:wrap; }
+    .tab-btn { border:1px solid transparent; border-bottom:none; background:transparent; color:var(--muted); font-weight:700; font-size:0.9rem; padding:9px 15px; border-radius:10px 10px 0 0; cursor:pointer; }
+    .tab-btn.active { background:var(--bg); color:var(--navy); border-color:var(--border); position:relative; top:1px; }
+    .panel { display:none; padding:16px 18px 24px; max-width:1080px; margin:0 auto; }
+    .panel.active { display:block; }
+    .layout-2col { display:grid; grid-template-columns:minmax(0,1.45fr) minmax(270px,1fr); gap:16px; align-items:start; }
+    @media (max-width:820px){ .layout-2col { grid-template-columns:1fr; } }
+    .card { background:var(--card); border:1px solid var(--border); border-radius:12px; padding:14px; box-shadow:0 2px 8px rgba(15,44,89,0.05); }
+    .case-pills { display:flex; flex-wrap:wrap; gap:6px; margin-bottom:10px; }
+    .pill { border:1px solid var(--border); background:#fff; color:var(--text); padding:6px 11px; border-radius:999px; font-size:0.82rem; font-weight:700; cursor:pointer; }
+    .pill.active { background:var(--navy); color:#fff; border-color:var(--navy); }
+    canvas { width:100%; height:auto; display:block; background:#FCFDFE; border:1px solid #DCE5F0; border-radius:8px; }
+    .controls { margin-top:12px; background:#F8FAFC; border:1px solid #E2E8F0; border-radius:10px; padding:12px; }
+    .slider-row { display:flex; align-items:center; gap:10px; flex-wrap:wrap; margin-bottom:8px; }
+    input[type="range"] { flex:1; min-width:140px; accent-color:var(--teal); cursor:pointer; }
+    .btn-row { display:flex; flex-wrap:wrap; gap:7px; margin-top:8px; }
+    .btn { border:none; border-radius:8px; padding:7px 12px; font-size:0.83rem; font-weight:700; cursor:pointer; color:#fff; background:var(--teal); }
+    .btn.navy { background:var(--navy); } .btn.amber { background:var(--amber); } .btn.outline { background:#fff; color:var(--navy); border:1px solid var(--border); }
+    .stat-grid { display:grid; grid-template-columns:1fr 1fr; gap:8px; margin-bottom:10px; }
+    .stat { background:#F4F8FC; border:1px solid #DCE6F2; border-radius:8px; padding:8px 10px; }
+    .stat-label { font-size:0.73rem; color:var(--muted); font-weight:700; text-transform:uppercase; }
+    .stat-val { font-size:1.0rem; font-weight:800; color:var(--navy); margin-top:2px; }
+    .formula-bar { background:#E7F3F7; border-left:4px solid var(--teal); padding:8px 12px; border-radius:6px; margin-bottom:10px; font-size:0.9rem; }
+    .progress-bar-wrap { background:#E2E8F0; border-radius:999px; height:12px; overflow:hidden; margin:6px 0 12px; }
+    .progress-bar-fill { background:linear-gradient(90deg,var(--teal),var(--green)); height:100%; width:0%; transition:width 0.35s ease; }
+    .challenge-card { background:#fff; border:1px solid var(--border); border-radius:12px; padding:15px; margin-bottom:14px; border-left:5px solid var(--navy); }
+    .challenge-card.solved { border-left-color:var(--green); background:#F7FCF8; }
+    .challenge-header { display:flex; justify-content:space-between; align-items:center; gap:8px; margin-bottom:8px; }
+    .challenge-badge { font-size:0.76rem; font-weight:700; padding:3px 9px; border-radius:999px; background:#E7F3F7; color:var(--teal); }
+    .challenge-card.solved .challenge-badge { background:#D4EDDA; color:var(--green); }
+    .feedback { margin-top:9px; padding:9px 12px; border-radius:8px; font-size:0.86rem; display:none; }
+    .feedback.ok { display:block; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; }
+    .feedback.err { display:block; background:#FFF5F5; border:1px solid #F5C2C7; color:#842029; }
+    .input-inline { padding:6px 10px; border:1px solid var(--border); border-radius:7px; font-size:0.9rem; font-weight:700; }
+    #ggb-container { width:100%; min-height:450px; border:1px solid var(--border); border-radius:10px; background:#fff; overflow:hidden; }
+    .footer-note { text-align:center; font-size:0.78rem; color:var(--muted); padding:10px 18px 18px; }
+  </style>
+</head>
+<body>
+  <div class="topbar">
+    <div>
+      <div class="topbar-tag">UMG · Ingeniería en Sistemas · Cálculo I (013) · Unidad 1 · Semana 5</div>
+      <h1>Laboratorio Interactivo: Trazador Vivo de Derivadas Trigonométricas</h1>
+    </div>
+    <div style="font-size:0.82rem; color:#DCEAF7;">Ing. Raúl G. Rendón</div>
+  </div>
+
+  <div class="tabs">
+    <button class="tab-btn active" data-tab="explora">1. Explora (Trazador sen x → cos x)</button>
+    <button class="tab-btn" data-tab="retos">2. Retos Interactivos (<span id="scoreBadge">0/3</span>)</button>
+    <button class="tab-btn" data-tab="geogebra">3. Sandbox GeoGebra</button>
+  </div>
+
+  <section id="tab-explora" class="panel active">
+    <div class="case-pills">
+      <button class="pill active" data-fn="sin">f(x) = sen x → f'(x) = cos x</button>
+      <button class="pill" data-fn="cos">f(x) = cos x → f'(x) = −sen x</button>
+      <button class="pill" data-fn="xsin">Producto: f(x) = x · sen x</button>
+    </div>
+    <div class="formula-bar" id="formulaBar"></div>
+
+    <div class="layout-2col">
+      <div class="card">
+        <canvas id="expCanvas" width="640" height="370"></canvas>
+        <div class="controls">
+          <div class="slider-row">
+            <label style="font-weight:700; color:var(--navy); min-width:85px;">Ángulo x₀:</label>
+            <input type="range" id="xSlider" min="0" max="6.28" step="0.03" value="0.0" />
+            <span id="xRead" style="font-weight:800; color:var(--teal); min-width:110px;">x₀ = 0.00 rad</span>
+          </div>
+          <div class="btn-row">
+            <button class="btn navy" id="btnPlay">▶ Trazar derivada animada</button>
+            <button class="btn outline" id="btnClear">↺ Limpiar rastro</button>
+            <label style="display:inline-flex; align-items:center; gap:5px; font-size:0.83rem; font-weight:700; color:var(--navy); cursor:pointer;">
+              <input type="checkbox" id="chkShowFull" /> Mostrar curva f'(x) completa
+            </label>
+          </div>
+        </div>
+      </div>
+
+      <div class="card">
+        <div class="stat-grid">
+          <div class="stat"><div class="stat-label">Altura f(x₀)</div><div class="stat-val" id="stF">0.000</div></div>
+          <div class="stat"><div class="stat-label">Pendiente f'(x₀)</div><div class="stat-val" id="stDF" style="color:var(--red);">1.000</div></div>
+        </div>
+        <div style="background:#F8FAFC; border:1px solid #DCE5F0; border-radius:8px; padding:10px; font-size:0.84rem; margin-bottom:8px;">
+          <strong>Leyenda visual:</strong><br/>
+          • <span style="color:#0F2C59; font-weight:700;">Azul marino:</span> función original f(x).<br/>
+          • <span style="color:#0B6E8C; font-weight:700;">Segmento turquesa:</span> recta tangente en x₀.<br/>
+          • <span style="color:#9E1B32; font-weight:700;">Puntos rojos trazados:</span> altura = pendiente f'(x₀).
+        </div>
+        <p id="fnNote" style="font-size:0.82rem; color:var(--muted); margin:0;"></p>
+      </div>
+    </div>
+  </section>
+
+  <section id="tab-retos" class="panel">
+    <div class="card" style="margin-bottom:14px;">
+      <div style="display:flex; justify-content:space-between; flex-wrap:wrap;">
+        <strong style="color:var(--navy);">Progreso de Retos — Semana 5 (Cierre Unidad 1)</strong>
+        <span id="progressText" style="font-weight:700; color:var(--teal);">0 de 3 completados</span>
+      </div>
+      <div class="progress-bar-wrap"><div class="progress-bar-fill" id="progressFill"></div></div>
+      <div id="allDoneBanner" style="display:none; background:#EAF7EE; border:1px solid #8FD19E; color:#155724; padding:9px 12px; border-radius:8px; font-weight:700;">
+        🎉 ¡Unidad 1 dominada! Ya estás listo para la Tarea 3 en Canvas y el Examen Parcial 1.
+      </div>
+    </div>
+
+    <div class="challenge-card" id="ch1">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 1 · ¿Dónde tiene pendiente cero f(x) = sen x en [0, 2π]?</strong><span class="challenge-badge" id="ch1Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Selecciona los ángulos donde la recta tangente a <strong>sen x</strong> es horizontal (es decir, cos x = 0):</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select id="r1Sel" class="input-inline">
+          <option value="">Elegir...</option>
+          <option value="0pi">x = 0 y x = π</option>
+          <option value="half">x = π/2 y x = 3π/2</option>
+          <option value="quarter">x = π/4 y x = 5π/4</option>
+        </select>
+        <button class="btn navy" id="r1Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r1Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch2">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 2 · Regla del cociente simplificada (Ejemplo 2)</strong><span class="challenge-badge" id="ch2Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Evalúe <strong>f'(2)</strong> para el cociente <strong>f(x) = (2x + 1) / (x − 3)</strong> (recuerda: f'(x) = −7 / (x − 3)²):</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <label><strong>f'(2) =</strong></label><input type="number" step="1" id="r2Ans" class="input-inline" style="width:95px;" placeholder="Valor" />
+        <button class="btn navy" id="r2Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r2Fb"></div>
+    </div>
+
+    <div class="challenge-card" id="ch3">
+      <div class="challenge-header"><strong style="color:var(--navy);">Reto 3 · Tangente horizontal en y = x + 2 cos x (Simulacro S6)</strong><span class="challenge-badge" id="ch3Badge">Pendiente</span></div>
+      <p style="margin:0 0 8px;">Derivando: <strong>y' = 1 − 2 sen x = 0 → sen x = 1/2</strong>. ¿Cuáles son las dos soluciones en [0, 2π]?</p>
+      <div style="display:flex; align-items:center; gap:10px; flex-wrap:wrap;">
+        <select id="r3Sel" class="input-inline">
+          <option value="">Elegir...</option>
+          <option value="p6">x = π/6 y x = 5π/6</option>
+          <option value="p3">x = π/3 y x = 2π/3</option>
+          <option value="p4">x = π/4 y x = 3π/4</option>
+        </select>
+        <button class="btn navy" id="r3Btn">Comprobar</button>
+      </div>
+      <div class="feedback" id="r3Fb"></div>
+    </div>
+  </section>
+
+  <section id="tab-geogebra" class="panel">
+    <div class="card">
+      <div style="display:flex; justify-content:space-between; align-items:center; flex-wrap:wrap; gap:10px; margin-bottom:10px;">
+        <div><strong style="color:var(--navy);">Sandbox Oficial de GeoGebra Graphing Calculator</strong><div style="font-size:0.83rem; color:var(--muted);">Compara cualquier función trigonométrica, producto o cociente con su derivada exacta.</div></div>
+        <div class="btn-row" style="margin-top:0;">
+          <button class="btn navy" onclick="loadGgbTrig('sin(x)')">sen x y su derivada</button>
+          <button class="btn" onclick="loadGgbTrig('sin(x)/(1 + cos(x))')">sen x / (1 + cos x)</button>
+          <button class="btn amber" onclick="loadGgbTrig('x + 2*cos(x)')">x + 2 cos x</button>
+        </div>
+      </div>
+      <div id="ggb-container"><div id="ggb-status" style="padding:36px; text-align:center; color:var(--muted);">Cargando GeoGebra...</div></div>
+    </div>
+  </section>
+
+  <div class="footer-note"><strong>Ing. Raúl G. Rendón</strong> · Universidad Mariano Gálvez · Facultad de Ingeniería en Sistemas · Cálculo I (013)</div>
+
+  <script>
+    let ggbLoaded = false, ggbApi = null, playTimer = null;
+    document.querySelectorAll(".tab-btn").forEach(btn => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach(b => b.classList.remove("active"));
+        document.querySelectorAll(".panel").forEach(p => p.classList.remove("active"));
+        btn.classList.add("active"); document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+        if (btn.dataset.tab === "geogebra" && !ggbLoaded) initGeoGebra();
+      });
+    });
+
+    const FNS = {
+      sin: { f: x => Math.sin(x), df: x => Math.cos(x), ymin:-1.6, ymax:1.6, title:"<strong>f(x) = sen x</strong> → su derivada trazada es <strong>f'(x) = cos x</strong>", note:"Observa cómo en los picos (π/2 y 3π/2) la tangente es horizontal y el punto rojo cruza el eje x (altura 0)." },
+      cos: { f: x => Math.cos(x), df: x => -Math.sin(x), ymin:-1.6, ymax:1.6, title:"<strong>f(x) = cos x</strong> → su derivada trazada es <strong>f'(x) = −sen x</strong>", note:"Al iniciar en x = 0 la curva cos x empieza a bajar, por eso su derivada −sen x es negativa en (0, π)." },
+      xsin: { f: x => x * Math.sin(x), df: x => Math.sin(x) + x * Math.cos(x), ymin:-5.5, ymax:5.5, title:"<strong>Regla del producto: f(x) = x · sen x</strong> → <strong>f'(x) = sen x + x · cos x</strong>", note:"En x = π/2 ≈ 1.57, f'(π/2) = 1 + 0 = 1, por lo que la recta tangente es exactamente y = x." }
+    };
+    let cur = "sin", trace = [];
+    const canvas = document.getElementById("expCanvas"), ctx = canvas.getContext("2d");
+    const xS = document.getElementById("xSlider"), chkFull = document.getElementById("chkShowFull");
+
+    function draw() {
+      const cfg = FNS[cur], W = canvas.width, H = canvas.height, pad = 38;
+      const xmin = 0, xmax = 2 * Math.PI;
+      const mx = x => pad + ((x - xmin) / (xmax - xmin)) * (W - 2 * pad);
+      const my = y => H - pad - ((y - cfg.ymin) / (cfg.ymax - cfg.ymin)) * (H - 2 * pad);
+      ctx.clearRect(0, 0, W, H);
+      ctx.strokeStyle = "#E2E8F0"; ctx.lineWidth = 1;
+      [0, Math.PI/2, Math.PI, 1.5*Math.PI, 2*Math.PI].forEach((gx, idx) => {
+        const lbls = ["0", "π/2", "π", "3π/2", "2π"];
+        ctx.beginPath(); ctx.moveTo(mx(gx), pad); ctx.lineTo(mx(gx), H - pad); ctx.stroke();
+        ctx.fillStyle = "#64748B"; ctx.font = "11px Segoe UI"; ctx.textAlign = "center"; ctx.fillText(lbls[idx], mx(gx), H - pad + 15);
+      });
+      for (let i = 0; i <= 4; i++) {
+        const gy = cfg.ymin + (cfg.ymax - cfg.ymin) * (i / 4);
+        ctx.beginPath(); ctx.moveTo(pad, my(gy)); ctx.lineTo(W - pad, my(gy)); ctx.stroke();
+        ctx.fillStyle = "#64748B"; ctx.textAlign = "right"; ctx.fillText(gy.toFixed(1), pad - 6, my(gy) + 4);
+      }
+      ctx.strokeStyle = "#475569"; ctx.lineWidth = 1.2;
+      ctx.beginPath(); ctx.moveTo(pad, my(0)); ctx.lineTo(W - pad, my(0)); ctx.stroke();
+
+      // Original curve f(x)
+      ctx.strokeStyle = "#0F2C59"; ctx.lineWidth = 2.6; ctx.beginPath();
+      for (let i = 0; i <= 240; i++) {
+        const x = xmin + (xmax - xmin) * (i / 240), y = cfg.f(x);
+        if (i === 0) ctx.moveTo(mx(x), my(y)); else ctx.lineTo(mx(x), my(y));
+      }
+      ctx.stroke();
+
+      // Optional full f'(x)
+      if (chkFull.checked) {
+        ctx.save(); ctx.setLineDash([5, 4]); ctx.strokeStyle = "rgba(158,27,50,0.45)"; ctx.lineWidth = 2;
+        ctx.beginPath();
+        for (let i = 0; i <= 240; i++) {
+          const x = xmin + (xmax - xmin) * (i / 240), y = cfg.df(x);
+          if (i === 0) ctx.moveTo(mx(x), my(y)); else ctx.lineTo(mx(x), my(y));
+        }
+        ctx.stroke(); ctx.restore();
+      }
+
+      // Traced derivative points
+      ctx.fillStyle = "#9E1B32";
+      trace.forEach(([tx, ty]) => {
+        if (ty >= cfg.ymin && ty <= cfg.ymax) { ctx.beginPath(); ctx.arc(mx(tx), my(ty), 2.7, 0, Math.PI * 2); ctx.fill(); }
+      });
+
+      const x0 = parseFloat(xS.value), y0 = cfg.f(x0), dy0 = cfg.df(x0);
+      trace.push([x0, dy0]);
+      if (trace.length > 350) trace.shift();
+
+      // Short tangent segment at (x0, y0)
+      const dx = 0.65;
+      ctx.strokeStyle = "#0B6E8C"; ctx.lineWidth = 2.4;
+      ctx.beginPath();
+      ctx.moveTo(mx(x0 - dx), my(y0 - dy0 * dx));
+      ctx.lineTo(mx(x0 + dx), my(y0 + dy0 * dx));
+      ctx.stroke();
+
+      // Connector dashed line from curve to derivative dot
+      ctx.save(); ctx.setLineDash([3, 3]); ctx.strokeStyle = "#94A3B8"; ctx.lineWidth = 1.1;
+      ctx.beginPath(); ctx.moveTo(mx(x0), my(y0)); ctx.lineTo(mx(x0), my(dy0)); ctx.stroke(); ctx.restore();
+
+      ctx.fillStyle = "#0F2C59"; ctx.beginPath(); ctx.arc(mx(x0), my(y0), 5.5, 0, Math.PI * 2); ctx.fill();
+      ctx.fillStyle = "#9E1B32"; ctx.beginPath(); ctx.arc(mx(x0), my(dy0), 6.0, 0, Math.PI * 2); ctx.fill();
+
+      document.getElementById("xRead").textContent = `x₀ = ${x0.toFixed(2)} rad`;
+      document.getElementById("stF").textContent = y0.toFixed(3);
+      document.getElementById("stDF").textContent = dy0.toFixed(3);
+    }
+
+    function setFn(k) {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; }
+      cur = k; trace = []; xS.value = 0;
+      document.querySelectorAll(".pill").forEach(p => p.classList.toggle("active", p.dataset.fn === k));
+      document.getElementById("formulaBar").innerHTML = FNS[k].title;
+      document.getElementById("fnNote").textContent = FNS[k].note;
+      draw();
+    }
+    document.querySelectorAll(".pill").forEach(p => p.addEventListener("click", () => setFn(p.dataset.fn)));
+    xS.addEventListener("input", () => { if (playTimer) clearInterval(playTimer); draw(); });
+    chkFull.addEventListener("change", draw);
+    document.getElementById("btnClear").addEventListener("click", () => { trace = []; draw(); });
+    document.getElementById("btnPlay").addEventListener("click", () => {
+      if (playTimer) { clearInterval(playTimer); playTimer = null; return; }
+      trace = []; let v = 0;
+      playTimer = setInterval(() => {
+        v += 0.06; if (v > 6.28) { clearInterval(playTimer); playTimer = null; return; }
+        xS.value = v.toFixed(2); draw();
+      }, 35);
+    });
+
+    // Retos
+    const solved = { 1:false, 2:false, 3:false };
+    function upd() {
+      const n = Object.values(solved).filter(Boolean).length;
+      document.getElementById("scoreBadge").textContent = `${n}/3`;
+      document.getElementById("progressText").textContent = `${n} de 3 completados`;
+      document.getElementById("progressFill").style.width = `${(n/3)*100}%`;
+      document.getElementById("allDoneBanner").style.display = n === 3 ? "block" : "none";
+    }
+    document.getElementById("r1Btn").addEventListener("click", () => {
+      const v = document.getElementById("r1Sel").value, fb = document.getElementById("r1Fb");
+      if (v === "half") {
+        solved[1] = true; document.getElementById("ch1").classList.add("solved"); document.getElementById("ch1Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Correcto!</strong> cos(π/2) = 0 y cos(3π/2) = 0, coincidiendo con el máximo y mínimo de sen x.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Mira en la pestaña Explora dónde la tangente a sen x es completamente horizontal."; }
+      upd();
+    });
+    document.getElementById("r2Btn").addEventListener("click", () => {
+      const v = parseFloat(document.getElementById("r2Ans").value), fb = document.getElementById("r2Fb");
+      if (Math.abs(v - (-7)) < 0.01) {
+        solved[2] = true; document.getElementById("ch2").classList.add("solved"); document.getElementById("ch2Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Exacto!</strong> f'(2) = −7 / (2 − 3)² = −7 / 1 = <strong>−7</strong>.";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> Evalúa −7 / (2 − 3)² cuidando el signo negativo."; }
+      upd();
+    });
+    document.getElementById("r3Btn").addEventListener("click", () => {
+      const v = document.getElementById("r3Sel").value, fb = document.getElementById("r3Fb");
+      if (v === "p6") {
+        solved[3] = true; document.getElementById("ch3").classList.add("solved"); document.getElementById("ch3Badge").textContent = "✓ Completado";
+        fb.className = "feedback ok"; fb.innerHTML = "<strong>¡Perfecto!</strong> sen(π/6) = 1/2 y sen(5π/6) = 1/2 (Cuadrantes I y II).";
+      } else { fb.className = "feedback err"; fb.innerHTML = "<strong>Pista:</strong> ¿En qué ángulos de 30° y 150° vale sen x = 1/2?"; }
+      upd();
+    });
+
+    function initGeoGebra() {
+      ggbLoaded = true; const st = document.getElementById("ggb-status");
+      const s = document.createElement("script"); s.src = "https://www.geogebra.org/apps/deployggb.js";
+      s.onload = () => { st.remove(); new GGBApplet({ appName:"graphing", width:document.getElementById("ggb-container").clientWidth||860, height:460, showToolBar:false, showAlgebraInput:true, showMenuBar:false, language:"es", appletOnLoad: api => { ggbApi = api; loadGgbTrig("sin(x)"); } }, true).inject("ggb-container"); };
+      s.onerror = () => { st.textContent = "GeoGebra requiere conexión a internet."; };
+      document.head.appendChild(s);
+    }
+    function loadGgbTrig(expr) {
+      if (!ggbApi) return; ggbApi.reset();
+      ggbApi.evalCommand(`f(x) = ${expr}`); ggbApi.evalCommand("g(x) = f'(x)");
+      ggbApi.setCoordSystem(-1, 7, -3, 5);
+    }
+    setFn("sin");
+  </script>
+</body>
+</html>
